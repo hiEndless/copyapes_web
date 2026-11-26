@@ -214,3 +214,28 @@ export function createGrabTask(data: {
     silent: true
   })
 }
+
+export type EquityCalibrationPosition = {
+  symbol: string
+  margin_mode: 'cross' | 'isolated'
+  position_side: 'long' | 'short'
+  quantity: string
+  revision: number
+}
+
+export type EquityCalibrationRequest = EquityCalibrationPosition & {
+  request_id: string
+  reason: 'manual_exchange_adjustment' | 'ledger_correction'
+}
+
+export function getEquityCalibrationPositions(taskId: string, signal?: AbortSignal) {
+  return request<{ positions: EquityCalibrationPosition[] }>(`/api/task_positions/${taskId}/calibration/`, {
+    method: 'GET', silent: true, signal
+  })
+}
+
+export function calibrateEquityPosition(taskId: string, body: EquityCalibrationRequest) {
+  return request<EquityCalibrationPosition>(`/api/task_positions/${taskId}/calibration/`, {
+    method: 'POST', body, silent: true
+  })
+}

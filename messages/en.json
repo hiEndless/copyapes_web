@@ -2597,6 +2597,24 @@
     }
   },
   "DashboardTaskDetail": {
+    "calibration": {
+      "title": "Task position calibration",
+      "edit": "Adjust quantity",
+      "note": "This saves the task ledger. Make any trades yourself on the exchange.",
+      "quantity": "New quantity in Binance units",
+      "reason": "Reason",
+      "manual_exchange_adjustment": "Manually adjusted on exchange",
+      "ledger_correction": "Correct task ledger",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saved": "Ledger updated.",
+      "failed": "Could not save. Check the task and exchange position, then retry.",
+      "conflict": "The position changed. Review the latest quantity and try again.",
+      "long": "Long",
+      "short": "Short",
+      "cross": "Cross",
+      "isolated": "Isolated"
+    },
     "page": {
       "title": "Task Detail"
     },

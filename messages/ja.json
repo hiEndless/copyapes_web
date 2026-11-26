@@ -2597,6 +2597,24 @@
     }
   },
   "DashboardTaskDetail": {
+    "calibration": {
+      "title": "タスクのポジション調整",
+      "edit": "数量を調整",
+      "note": "タスク台帳を更新します。取引は取引所でご自身で行ってください。",
+      "quantity": "新しい数量（Binance 単位）",
+      "reason": "理由",
+      "manual_exchange_adjustment": "取引所で手動調整済み",
+      "ledger_correction": "タスク台帳の訂正",
+      "save": "保存",
+      "cancel": "キャンセル",
+      "saved": "台帳を更新しました。",
+      "failed": "保存できませんでした。タスクと取引所のポジションを確認して再試行してください。",
+      "conflict": "ポジションが変わりました。最新の数量を確認して再試行してください。",
+      "long": "ロング",
+      "short": "ショート",
+      "cross": "クロス",
+      "isolated": "分離"
+    },
     "page": {
       "title": "タスク詳細"
     },

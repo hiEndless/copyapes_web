@@ -2599,6 +2599,24 @@
     }
   },
   "DashboardTaskDetail": {
+    "calibration": {
+      "title": "任務倉位校準",
+      "edit": "調整歸屬量",
+      "note": "此操作只更新任務帳本。如需交易，請自行在交易所操作。",
+      "quantity": "新數量（幣安單位）",
+      "reason": "原因",
+      "manual_exchange_adjustment": "已在交易所手動調整",
+      "ledger_correction": "更正任務帳本",
+      "save": "儲存",
+      "cancel": "取消",
+      "saved": "帳本已更新。",
+      "failed": "儲存失敗，請核對任務狀態與交易所持倉後重試。",
+      "conflict": "倉位已變更，請核對最新數量後重試。",
+      "long": "多倉",
+      "short": "空倉",
+      "cross": "全倉",
+      "isolated": "逐倉"
+    },
     "page": {
       "title": "任務詳情"
     },

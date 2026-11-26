@@ -2599,6 +2599,24 @@
     }
   },
   "DashboardTaskDetail": {
+    "calibration": {
+      "title": "任务仓位校准",
+      "edit": "调整归属量",
+      "note": "此操作只更新任务账本。如需交易，请自行在交易所操作。",
+      "quantity": "新数量（币安单位）",
+      "reason": "原因",
+      "manual_exchange_adjustment": "已在交易所手动调整",
+      "ledger_correction": "纠正任务账本",
+      "save": "保存",
+      "cancel": "取消",
+      "saved": "账本已更新。",
+      "failed": "保存失败，请核对任务状态和交易所持仓后重试。",
+      "conflict": "仓位已变化，请核对最新数量后重试。",
+      "long": "多仓",
+      "short": "空仓",
+      "cross": "全仓",
+      "isolated": "逐仓"
+    },
     "page": {
       "title": "任务详情"
     },

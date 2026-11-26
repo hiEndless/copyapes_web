@@ -9,6 +9,7 @@ import { useDashboardRouter as useRouter } from '@/hooks/use-dashboard-router'
 
 import { Button } from '@/components/ui/button'
 
+import { TaskEquityCalibration } from '../_components/task-equity-calibration'
 import { TaskParametersCard } from '../_components/task-parameters-card'
 import { TaskPositionSummaryCard } from '../_components/task-position-summary-card'
 import { TaskLogSections } from '../_components/task-log-sections'
@@ -58,6 +59,8 @@ export default function TaskDetailPage({ params }: { params: { id?: string; loca
           showSimulatedWarning={showSimulatedPositionWarning}
         />
       ) : null}
+
+      {isRunning && String(task?.follow_type) === "3" && <TaskEquityCalibration key={taskId} taskId={taskId} />}
 
       <TaskLogSections
         spiderData={spiderData}

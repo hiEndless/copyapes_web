@@ -2597,6 +2597,24 @@
     }
   },
   "DashboardTaskDetail": {
+    "calibration": {
+      "title": "작업 포지션 보정",
+      "edit": "귀속 수량 조정",
+      "note": "작업 원장을 갱신합니다. 거래가 필요하면 거래소에서 직접 진행하세요.",
+      "quantity": "새 수량(바이낸스 단위)",
+      "reason": "사유",
+      "manual_exchange_adjustment": "거래소에서 직접 조정",
+      "ledger_correction": "작업 원장 수정",
+      "save": "저장",
+      "cancel": "취소",
+      "saved": "원장이 갱신되었습니다.",
+      "failed": "저장하지 못했습니다. 작업 상태와 거래소 포지션을 확인하고 다시 시도하세요.",
+      "conflict": "포지션이 변경되었습니다. 최신 수량을 확인하고 다시 시도하세요.",
+      "long": "롱",
+      "short": "숏",
+      "cross": "교차",
+      "isolated": "격리"
+    },
     "page": {
       "title": "작업 상세"
     },
