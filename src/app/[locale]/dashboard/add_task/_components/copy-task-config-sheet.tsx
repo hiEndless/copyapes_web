@@ -18,6 +18,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { getApiOptions, getTraderBalance, addTask } from '@/api/task'
 import { request } from '@/api/request'
 import { settingsApi } from '@/api/settings'
+import { useDashboardAccess } from '@/components/dashboard/dashboard-access-provider'
 import { useDashboardRouter as useRouter } from '@/hooks/use-dashboard-router'
 
 import { TOUR_ANCHORS, tourAnchor } from '@/features/tour/anchors'
@@ -192,35 +193,43 @@ function buildConfigSummary(params: {
     items.push({ key: 'taskLabel', label: t('summary.labels.taskLabel'), value: formData.label.trim(), tab: 'basic' })
   }
 
-  if (formData.follow_type === '2') {
+  if (formData.follow_type === '2' || formData.follow_type === '3') {
     items.push({
       key: 'followMode',
       label: t('summary.labels.followMode'),
-      value: t('summary.values.fixedRatio'),
+      value: t(formData.follow_type === '3' ? 'followMode.equityPreview' : 'summary.values.fixedRatio'),
       tab: 'basic'
     })
   }
 
+  if (formData.follow_type !== '3')
+    items.push(
+      {
+        key: 'benchMark',
+        label: t('summary.labels.benchMark'),
+        value: formData.benchMark
+          ? t('summary.values.usdt', { value: formData.benchMark })
+          : t('summary.values.notFilled'),
+        tab: 'basic'
+      },
+      {
+        key: 'investment',
+        label: t('summary.labels.investment'),
+        value: formData.investment
+          ? t('summary.values.usdt', { value: formData.investment })
+          : t('summary.values.notFilled'),
+        tab: 'basic'
+      },
+      {
+        key: 'ratio',
+        label: t('summary.labels.ratio'),
+        value: ratioValue,
+        tone: followRatioPreview?.ready === true && followRatioPreview.lowRatioWarning ? 'warning' : 'normal',
+        tab: 'basic'
+      }
+    )
+
   items.push(
-    {
-      key: 'benchMark',
-      label: t('summary.labels.benchMark'),
-      value: formData.benchMark ? t('summary.values.usdt', { value: formData.benchMark }) : t('summary.values.notFilled'),
-      tab: 'basic'
-    },
-    {
-      key: 'investment',
-      label: t('summary.labels.investment'),
-      value: formData.investment ? t('summary.values.usdt', { value: formData.investment }) : t('summary.values.notFilled'),
-      tab: 'basic'
-    },
-    {
-      key: 'ratio',
-      label: t('summary.labels.ratio'),
-      value: ratioValue,
-      tone: followRatioPreview?.ready === true && followRatioPreview.lowRatioWarning ? 'warning' : 'normal',
-      tab: 'basic'
-    },
     {
       key: 'leverage',
       label: t('summary.labels.leverage'),
@@ -781,6 +790,31 @@ export function CopyTaskConfigSheet({
       : null
 
   const selectedApi = apiOptions.find(api => String(api.id) === formData.api_id)
+  const previewApiId = Number(selectedApi?.platform ?? selectedApi?.exchange) === 2 ? formData.api_id : ''
+  const previewScope = `${previewApiId}:${traderPlatform}:${mappedRoleType}`
+  const access = useDashboardAccess()
+  const [verifiedPreview, setVerifiedPreview] = useState<{ scope: string; access: typeof access } | null>(null)
+  useEffect(() => {
+    setVerifiedPreview(null)
+    if (
+      !isOpen || access.status !== 'ready' || process.env.NEXT_PUBLIC_EQUITY_FOLLOW_PREVIEW !== '1' ||
+      !previewApiId || ![2, 7].includes(Number(traderPlatform)) || String(mappedRoleType) !== '1'
+    ) return
+    let active = true
+    request<{ enabled: boolean }>('/taskadd/equity-preview/capability/', {
+      method: 'GET',
+      cache: 'no-store',
+      silent: true,
+      params: { api_id: previewApiId, trader_platform: traderPlatform, role_type: mappedRoleType }
+    })
+      .then(response => {
+        if (active && response.code === 0 && response.data?.enabled === true) setVerifiedPreview({ scope: previewScope, access })
+      })
+      .catch(() => {})
+    return () => { active = false }
+  }, [isOpen, previewApiId, traderPlatform, mappedRoleType, previewScope, access])
+  const equityPreviewAllowed = isOpen && verifiedPreview?.scope === previewScope && verifiedPreview.access === access
+  const equityPreviewSelected = formData.follow_type === '3'
   const selectedApiName =
     selectedApi?.api_name ||
     (formData.api_id ? t('apiSelect.fallbackName', { id: formData.api_id }) : t('apiSelect.unselected'))
@@ -805,6 +839,10 @@ export function CopyTaskConfigSheet({
   }
 
   const handleSubmit = async () => {
+    if (equityPreviewSelected && !equityPreviewAllowed) {
+      toast.error(t('followMode.equityPreviewUnavailable'))
+      return
+    }
     if (!agreedToProtocol) {
       toast.error(t('toast.agreeProtocolFirst'))
       return
@@ -844,13 +882,14 @@ export function CopyTaskConfigSheet({
         first_open_type: disableIntervalOpen ? '1' : String(formData.first_open_type),
         uplRatio: formData.uplRatio,
         first_order_set:
-          isFomoFollow && Number(formData.first_order_set) === 3 ? '1' : String(formData.first_order_set),
+          equityPreviewSelected || (isFomoFollow && Number(formData.first_order_set) === 3)
+            ? '1'
+            : String(formData.first_order_set),
         posSide_set: toggles.posSide_set_visible ? '2' : '1',
         role_type: mappedRoleType,
         reduce_ratio: '0',
         fast_mode: toggles.fast_mode_visible ? '1' : '0',
-        benchMark: formData.benchMark,
-        investment: formData.investment,
+        ...(!equityPreviewSelected && { benchMark: formData.benchMark, investment: formData.investment }),
         trade_trigger_mode: toggles.trade_trigger_visible ? '1' : '0',
         sl_trigger_px: toggles.trade_trigger_visible ? toggles.sl_trigger_px : '0',
         tp_trigger_px: toggles.trade_trigger_visible ? toggles.tp_trigger_px : '0',
@@ -1098,11 +1137,22 @@ export function CopyTaskConfigSheet({
                       </TooltipProvider>
                     </div>
                   </label>
+                  {equityPreviewAllowed && (
+                    <label className='flex cursor-pointer items-center gap-2'>
+                      <Checkbox
+                        checked={equityPreviewSelected}
+                        onCheckedChange={checked => {
+                          if (checked) setFormData(prev => ({ ...prev, follow_type: '3', first_order_set: 1 }))
+                        }}
+                      />
+                      <span className='text-sm'>{t('followMode.equityPreview')}</span>
+                    </label>
+                  )}
                 </div>
               </div>
 
               {/* 倍投模式 */}
-              {formData.follow_type === '2' && (
+              {['2', '3'].includes(formData.follow_type) && (
                 <div className='bg-muted/20 rounded-md border p-3'>
                   <div className='flex items-center justify-between'>
                     <div className='flex items-center gap-1'>
@@ -1141,59 +1191,61 @@ export function CopyTaskConfigSheet({
               )}
 
               {/* 本金与投资额 */}
-              <div className='space-y-4'>
-                <div className='space-y-2' {...tourAnchor(TOUR_ANCHORS.taskBenchmark)}>
-                  <label className='mb-2 block text-sm font-medium'>{t('benchMark.label')}</label>
-                  <div className='flex gap-2'>
-                    <Input
-                      value={formData.benchMark}
-                      onChange={e => updateForm('benchMark', e.target.value)}
-                      placeholder={t('benchMark.placeholder')}
-                    />
-                    <Button variant='secondary' className='px-3' onClick={() => fetchBenchMark()}>
-                      {t('benchMark.autoFetch')}
-                    </Button>
+              {!equityPreviewSelected && (
+                <div className='space-y-4'>
+                  <div className='space-y-2' {...tourAnchor(TOUR_ANCHORS.taskBenchmark)}>
+                    <label className='mb-2 block text-sm font-medium'>{t('benchMark.label')}</label>
+                    <div className='flex gap-2'>
+                      <Input
+                        value={formData.benchMark}
+                        onChange={e => updateForm('benchMark', e.target.value)}
+                        placeholder={t('benchMark.placeholder')}
+                      />
+                      <Button variant='secondary' className='px-3' onClick={() => fetchBenchMark()}>
+                        {t('benchMark.autoFetch')}
+                      </Button>
+                    </div>
+                    {initialTaskData && (
+                      <div className='rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800 dark:border-amber-800/50 dark:bg-amber-950/30 dark:text-amber-200'>
+                        {t('benchMark.keepHint')}
+                      </div>
+                    )}
                   </div>
-                  {initialTaskData && (
-                    <div className='rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800 dark:border-amber-800/50 dark:bg-amber-950/30 dark:text-amber-200'>
-                      {t('benchMark.keepHint')}
+
+                  {formData.follow_type === '2' && (
+                    <div className='space-y-2' {...tourAnchor(TOUR_ANCHORS.taskInvestment)}>
+                      <label className='mb-2 block text-sm font-medium'>{t('investment.label')}</label>
+                      <Input
+                        value={formData.investment}
+                        onChange={e => updateForm('investment', e.target.value)}
+                        placeholder={t('investment.placeholder')}
+                      />
+                    </div>
+                  )}
+
+                  {followRatioPreview && (
+                    <div
+                      className='bg-muted/40 rounded-md border px-3 py-2 text-xs leading-relaxed'
+                      {...tourAnchor(TOUR_ANCHORS.taskRatioPreview)}
+                    >
+                      {followRatioPreview.ready ? (
+                        <>
+                          <div className='text-muted-foreground mb-1'>{t('ratioPreview.title')}</div>
+                          <div className='text-foreground font-medium'>{followRatioPreview.formula}</div>
+                          {!toggles.multiple_visible && (
+                            <div className='text-muted-foreground mt-1'>{t('ratioPreview.multipleOffHint')}</div>
+                          )}
+                          {followRatioPreview.lowRatioWarning && (
+                            <div className='mt-2 font-medium text-amber-600'>{t('ratioPreview.lowRatioWarning')}</div>
+                          )}
+                        </>
+                      ) : (
+                        <span className='text-muted-foreground'>{followRatioPreview.hint}</span>
+                      )}
                     </div>
                   )}
                 </div>
-
-                {formData.follow_type === '2' && (
-                  <div className='space-y-2' {...tourAnchor(TOUR_ANCHORS.taskInvestment)}>
-                    <label className='mb-2 block text-sm font-medium'>{t('investment.label')}</label>
-                    <Input
-                      value={formData.investment}
-                      onChange={e => updateForm('investment', e.target.value)}
-                      placeholder={t('investment.placeholder')}
-                    />
-                  </div>
-                )}
-
-                {followRatioPreview && (
-                  <div
-                    className='bg-muted/40 rounded-md border px-3 py-2 text-xs leading-relaxed'
-                    {...tourAnchor(TOUR_ANCHORS.taskRatioPreview)}
-                  >
-                    {followRatioPreview.ready ? (
-                      <>
-                        <div className='text-muted-foreground mb-1'>{t('ratioPreview.title')}</div>
-                        <div className='text-foreground font-medium'>{followRatioPreview.formula}</div>
-                        {!toggles.multiple_visible && (
-                          <div className='text-muted-foreground mt-1'>{t('ratioPreview.multipleOffHint')}</div>
-                        )}
-                        {followRatioPreview.lowRatioWarning && (
-                          <div className='mt-2 font-medium text-amber-600'>{t('ratioPreview.lowRatioWarning')}</div>
-                        )}
-                      </>
-                    ) : (
-                      <span className='text-muted-foreground'>{followRatioPreview.hint}</span>
-                    )}
-                  </div>
-                )}
-              </div>
+              )}
 
               {/* 杠杆模式 */}
               <div className='space-y-2' {...tourAnchor(TOUR_ANCHORS.taskLeverage)}>
@@ -1353,7 +1405,7 @@ export function CopyTaskConfigSheet({
                   >
                     <Checkbox
                       checked={formData.first_order_set === 2}
-                      disabled={!allCopyApi}
+                      disabled={equityPreviewSelected || !allCopyApi}
                       onCheckedChange={checked => {
                         if (checked) updateForm('first_order_set', 2)
                       }}
@@ -1365,7 +1417,7 @@ export function CopyTaskConfigSheet({
                   >
                     <Checkbox
                       checked={formData.first_order_set === 3}
-                      disabled={!allowCopyLossOnly}
+                      disabled={equityPreviewSelected || !allowCopyLossOnly}
                       onCheckedChange={checked => {
                         if (checked) updateForm('first_order_set', 3)
                       }}

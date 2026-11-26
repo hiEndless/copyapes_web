@@ -2351,6 +2351,8 @@
     },
     "followMode": {
       "label": "Copy mode",
+      "equityPreview": "Equity-based copy trading (preview)",
+      "equityPreviewUnavailable": "Equity-based preview is unavailable for this trading combination",
       "fixedRatio": "Fixed ratio",
       "tooltip": "Copy ratio = investment amount / benchmark principal × multiplier. The investment amount is only used to calculate the copy ratio, not the actual capital cap."
     },

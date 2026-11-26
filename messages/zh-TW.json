@@ -2353,6 +2353,8 @@
     },
     "followMode": {
       "label": "跟單模式",
+      "equityPreview": "全倉跟單（預覽）",
+      "equityPreviewUnavailable": "目前交易組合尚未開放全倉跟單預覽",
       "fixedRatio": "固定比例",
       "tooltip": "跟單比例 = 跟單投資額 / 對標交易員本金 × 倍數。跟單投資額只用於計算交易比例，不代表實際使用資金上限。"
     },

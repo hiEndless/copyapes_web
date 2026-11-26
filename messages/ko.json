@@ -2351,6 +2351,8 @@
     },
     "followMode": {
       "label": "카피 모드",
+      "equityPreview": "계정 자산 기준 카피 트레이딩 (미리보기)",
+      "equityPreviewUnavailable": "이 거래 조합에서는 미리보기를 사용할 수 없습니다",
       "fixedRatio": "고정 비율",
       "tooltip": "카피 비율 = 투자 금액 / 기준 트레이더 원금 × 배수. 투자 금액은 비율 계산에만 사용되며 실제 사용 자금 상한을 의미하지 않습니다."
     },
