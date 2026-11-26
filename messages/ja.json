@@ -1250,6 +1250,10 @@
         "exchangeRequired": "{exchange} 必須"
       },
       "ipWhitelist": {
+        "loading": "IP アドレスを取得中…",
+        "empty": "利用可能なプロキシ IP がありません。",
+        "error": "IP アドレスを取得できませんでした。",
+        "retry": "IP を再取得",
         "title": "IP ホワイトリスト",
         "copyAll": "すべてコピー（カンマ区切り）",
         "copyAllTitle": "すべての IP をコピー（OKX 用カンマ区切り — 取引所ホワイトリスト欄に直接貼り付け）",

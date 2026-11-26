@@ -1250,6 +1250,10 @@
         "exchangeRequired": "{exchange} required"
       },
       "ipWhitelist": {
+        "loading": "Loading IPs…",
+        "empty": "No proxy IPs are available.",
+        "error": "Couldn’t load IPs.",
+        "retry": "Fetch IPs again",
         "title": "IP whitelist",
         "copyAll": "Copy all (comma-separated)",
         "copyAllTitle": "Copy all IPs (comma-separated for OKX — paste directly into exchange whitelist field)",

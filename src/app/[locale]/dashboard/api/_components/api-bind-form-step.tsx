@@ -126,10 +126,15 @@ export interface ApiFormData {
   api_passphrase: string
 }
 
+export type IpWhitelistState =
+  | { status: 'loading' | 'empty' | 'error' }
+  | { status: 'ready'; ips: string[] }
+
 interface ApiBindFormStepProps {
   formData: ApiFormData
-  ipWhitelist: string
+  ipWhitelist: IpWhitelistState
   loading: boolean
+  onRetryIp: () => void
   onBack: () => void
   onChange: (field: string, value: string | boolean) => void
   onSubmit: (e: React.FormEvent) => void
@@ -144,6 +149,7 @@ export function ApiBindFormStep({
   formData,
   ipWhitelist,
   loading,
+  onRetryIp,
   onBack,
   onChange,
   onSubmit
@@ -153,18 +159,11 @@ export function ApiBindFormStep({
   const selectedExchange = EXCHANGES.find((ex) => ex.value === formData.exchange)
   const passphraseExchangeLabel = selectedExchange ? selectedExchange.label : formData.exchange.toUpperCase()
 
-  const ipList = [
-    ...new Set(
-      ipWhitelist
-        .split(',')
-        .map((ip) => ip.trim())
-        .filter(Boolean)
-    )
-  ]
-
   const copyIpWhitelist = async () => {
+    if (ipWhitelist.status !== 'ready') return
+
     try {
-      await navigator.clipboard.writeText(ipWhitelist)
+      await navigator.clipboard.writeText(ipWhitelist.ips.join(','))
       toast.success(t('bind.toasts.copySuccess'))
     } catch {
       toast.error(t('bind.toasts.copyFailed'))
@@ -388,41 +387,64 @@ export function ApiBindFormStep({
 
         <div className='bg-muted rounded-lg p-4' {...tourAnchor(TOUR_ANCHORS.apiFormIpWhitelist)}>
           <div className='flex gap-2.5'>
-            <div className='bg-primary flex size-8 shrink-0 items-center justify-center rounded-full'>
-              <Check className='text-primary-foreground size-4' strokeWidth={3} />
-            </div>
+            {ipWhitelist.status === 'ready' && (
+              <div className='bg-primary flex size-8 shrink-0 items-center justify-center rounded-full'>
+                <Check className='text-primary-foreground size-4' strokeWidth={3} />
+              </div>
+            )}
             <div className='min-w-0 flex-1'>
               <div className='flex flex-wrap items-center justify-between gap-2'>
                 <strong className='text-foreground inline-flex items-center gap-1.5 text-[13px] font-semibold'>
                   <Globe className='size-3.5' strokeWidth={2.5} />
                   {t('bind.ipWhitelist.title')}
                 </strong>
-                <button
-                  type='button'
-                  onClick={copyIpWhitelist}
-                  title={t('bind.ipWhitelist.copyAllTitle')}
-                  className='bg-background border-border hover:bg-muted/50 inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors'
-                >
-                  <Copy className='size-3' strokeWidth={2.5} />
-                  {t('bind.ipWhitelist.copyAll')}
-                </button>
-              </div>
-              <p className='text-muted-foreground mt-1 text-xs font-medium'>
-                {t('bind.ipWhitelist.instruction1')}
-              </p>
-              <div className='mt-2 flex flex-wrap gap-1.5'>
-                {ipList.map((ip) => (
-                  <code
-                    key={ip}
-                    className='bg-background text-foreground rounded-md px-2.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums'
+                {ipWhitelist.status === 'ready' && (
+                  <button
+                    type='button'
+                    onClick={copyIpWhitelist}
+                    title={t('bind.ipWhitelist.copyAllTitle')}
+                    className='bg-background border-border hover:bg-muted/50 inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors'
                   >
-                    {ip}
-                  </code>
-                ))}
+                    <Copy className='size-3' strokeWidth={2.5} />
+                    {t('bind.ipWhitelist.copyAll')}
+                  </button>
+                )}
               </div>
-              <p className='text-muted-foreground/80 mt-2 text-[11px] font-medium'>
-                {t('bind.ipWhitelist.instruction2')}
-              </p>
+              {ipWhitelist.status === 'ready' ? (
+                <>
+                  <p className='text-muted-foreground mt-1 text-xs font-medium'>
+                    {t('bind.ipWhitelist.instruction1')}
+                  </p>
+                  <div className='mt-2 flex flex-wrap gap-1.5'>
+                    {ipWhitelist.ips.map((ip) => (
+                      <code
+                        key={ip}
+                        className='bg-background text-foreground rounded-md px-2.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums'
+                      >
+                        {ip}
+                      </code>
+                    ))}
+                  </div>
+                  <p className='text-muted-foreground/80 mt-2 text-[11px] font-medium'>
+                    {t('bind.ipWhitelist.instruction2')}
+                  </p>
+                </>
+              ) : (
+                <div className='mt-1 flex flex-wrap items-center gap-x-2'>
+                  <p role='status' className='text-muted-foreground text-xs font-medium'>
+                    {t(`bind.ipWhitelist.${ipWhitelist.status}`)}
+                  </p>
+                  <Button
+                    type='button'
+                    variant='link'
+                    className='h-auto px-0 py-1 text-xs'
+                    disabled={ipWhitelist.status === 'loading'}
+                    onClick={onRetryIp}
+                  >
+                    {t('bind.ipWhitelist.retry')}
+                  </Button>
+                </div>
+              )}
               <p className='text-muted-foreground mt-2 text-[11px] font-medium'>
                 {t('bind.ipWhitelist.readOnlyNote')}
               </p>

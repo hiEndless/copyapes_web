@@ -24,7 +24,9 @@ export function refreshApiBalance(id: string | number) {
 // 获取 IP 白名单
 export function getIpList() {
   return request<{ ip: string; [key: string]: any }[]>('/api/ip/', {
-    method: 'GET'
+    method: 'GET',
+    cache: 'no-store',
+    silent: true
   })
 }
 

@@ -14,10 +14,8 @@ import { cn } from '@/lib/utils'
 import { TOUR_ANCHORS, tourAnchor } from '@/features/tour/anchors'
 import { tourSafeDialogProps } from '@/features/tour/dialog-guard'
 
-import { ApiBindFormStep, type ApiFormData } from './api-bind-form-step'
+import { ApiBindFormStep, type ApiFormData, type IpWhitelistState } from './api-bind-form-step'
 import { ApiRiskDisclosureStep } from './api-risk-disclosure-step'
-
-const EXCHANGE_IP_WHITELIST = process.env.NEXT_PUBLIC_IP_WHITELIST ?? '127.0.0.1'
 
 const INITIAL_FORM_DATA: ApiFormData = {
   exchange: 'okx',
@@ -35,23 +33,47 @@ export function ApiAddButton({ onSuccess }: { onSuccess?: () => void }) {
   const [loading, setLoading] = useState(false)
 
   const [formData, setFormData] = useState<ApiFormData>(INITIAL_FORM_DATA)
-  const [ipWhitelist, setIpWhitelist] = useState<string>(EXCHANGE_IP_WHITELIST)
+  const [ipWhitelist, setIpWhitelist] = useState<IpWhitelistState>({ status: 'loading' })
+  const [ipRequestVersion, setIpRequestVersion] = useState(0)
 
   useEffect(() => {
-    if (open && step === 2) {
-      getIpList()
-        .then((res) => {
-          if (res.code === 0 && Array.isArray(res.data) && res.data.length > 0) {
-            const ips = res.data.map((item) => item.ip).join(',')
+    if (!open || step !== 2) return
 
-            setIpWhitelist(ips)
-          }
-        })
-        .catch((err) => {
-          console.error('获取 IP 失败', err)
-        })
+    let current = true
+
+    getIpList()
+      .then((res) => {
+        if (!current) return
+
+        if (res.code !== 0 || !Array.isArray(res.data)) {
+          setIpWhitelist({ status: 'error' })
+
+          return
+        }
+
+        const ips = [
+          ...new Set(
+            res.data
+              .map((item) => (typeof item?.ip === 'string' ? item.ip.trim() : ''))
+              .filter((ip) => ip && ip !== '127.0.0.1')
+          )
+        ]
+
+        setIpWhitelist(ips.length > 0 ? { status: 'ready', ips } : { status: 'empty' })
+      })
+      .catch(() => {
+        if (current) setIpWhitelist({ status: 'error' })
+      })
+
+    return () => {
+      current = false
     }
-  }, [open, step])
+  }, [open, step, ipRequestVersion])
+
+  const handleRetryIp = () => {
+    setIpWhitelist({ status: 'loading' })
+    setIpRequestVersion((version) => version + 1)
+  }
 
   const resetDialog = () => {
     setStep(1)
@@ -76,6 +98,7 @@ export function ApiAddButton({ onSuccess }: { onSuccess?: () => void }) {
 
     if (!formData.api_label.trim()) {
       toast.error(t('addButton.toasts.labelRequired'))
+
       return
     }
 
@@ -104,6 +127,7 @@ export function ApiAddButton({ onSuccess }: { onSuccess?: () => void }) {
 
       if (validateRes.code !== 0) {
         toast.error(validateRes.error || 'Request failed')
+
         return
       }
 
@@ -111,6 +135,7 @@ export function ApiAddButton({ onSuccess }: { onSuccess?: () => void }) {
 
       if (addRes.code !== 0) {
         toast.error(addRes.error || 'Request failed')
+
         return
       }
 
@@ -141,12 +166,16 @@ export function ApiAddButton({ onSuccess }: { onSuccess?: () => void }) {
         {...tourSafeDialogProps}
       >
         {step === 1 ? (
-          <ApiRiskDisclosureStep onNext={() => setStep(2)} />
+          <ApiRiskDisclosureStep onNext={() => {
+            setIpWhitelist({ status: 'loading' })
+            setStep(2)
+          }} />
         ) : (
           <ApiBindFormStep
             formData={formData}
             ipWhitelist={ipWhitelist}
             loading={loading}
+            onRetryIp={handleRetryIp}
             onBack={() => setStep(1)}
             onChange={handleChange}
             onSubmit={handleSubmit}

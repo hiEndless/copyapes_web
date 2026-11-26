@@ -1252,6 +1252,10 @@
         "exchangeRequired": "{exchange} 必填"
       },
       "ipWhitelist": {
+        "loading": "正在取得 IP…",
+        "empty": "目前沒有可用的代理 IP。",
+        "error": "無法取得 IP。",
+        "retry": "重新取得 IP",
         "title": "IP 白名單",
         "copyAll": "複製全部（半角逗號）",
         "copyAllTitle": "複製全部 IP（OKX 用半角逗號分隔，可直接粘貼到交易所白名單輸入框）",

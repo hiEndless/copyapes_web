@@ -1250,6 +1250,10 @@
         "exchangeRequired": "{exchange} 필수"
       },
       "ipWhitelist": {
+        "loading": "IP 주소를 가져오는 중…",
+        "empty": "사용 가능한 프록시 IP가 없습니다.",
+        "error": "IP 주소를 가져오지 못했습니다.",
+        "retry": "IP 다시 가져오기",
         "title": "IP 화이트리스트",
         "copyAll": "전체 복사(쉼표 구분)",
         "copyAllTitle": "모든 IP 복사(OKX는 쉼표 구분 — 거래소 화이트리스트 필드에 직접 붙여넣기)",
