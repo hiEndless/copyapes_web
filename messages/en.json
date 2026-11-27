@@ -2352,8 +2352,9 @@
     },
     "followMode": {
       "label": "Copy mode",
-      "equityPreview": "Equity-based copy trading (preview)",
-      "equityPreviewUnavailable": "Equity-based preview is unavailable for this trading combination",
+      "equityPreview": "Equity-based copy trading",
+      "equityHelpLabel": "About equity-based copy trading",
+      "equityTooltip": "Opening and adding use the ratio of your current account equity to the trader’s. When the trader reduces a position, this task reduces its own position by the same percentage. When the trader closes, this task closes its own position.",
       "fixedRatio": "Fixed ratio",
       "tooltip": "Copy ratio = investment amount / benchmark principal × multiplier. The investment amount is only used to calculate the copy ratio, not the actual capital cap."
     },
@@ -2417,6 +2418,7 @@
       "reverse": "Reverse copy",
       "fastMode": "Fast copy mode",
       "tradeTrigger": {
+        "equityUnavailable": "Take-profit and stop-loss are unavailable in equity-based copy trading.",
         "title": "Trade take-profit / stop-loss",
         "tpLabel": "Take-profit percentage",
         "slLabel": "Stop-loss percentage",
@@ -2602,7 +2604,12 @@
       "title": "Task position calibration",
       "edit": "Adjust quantity",
       "note": "This saves the task ledger. Make any trades yourself on the exchange.",
-      "quantity": "New quantity in Binance units",
+      "quantity": "New quantity (ledger units)",
+      "loading": "Loading task ledger…",
+      "loadFailed": "Could not load the task ledger.",
+      "unavailable": "Manual calibration is unavailable for this task.",
+      "empty": "No task positions to calibrate.",
+      "retry": "Retry",
       "reason": "Reason",
       "manual_exchange_adjustment": "Manually adjusted on exchange",
       "ledger_correction": "Correct task ledger",
@@ -2651,6 +2658,7 @@
         "followTrader": "Follow trader",
         "notSet": "Not set",
         "fixedRatio": "Fixed ratio",
+        "equityFollow": "Equity-based copy trading",
         "longOnly": "Long only",
         "shortOnly": "Short only",
         "uplRatioFollow": "Copy when PnL ratio < {ratio}%",
@@ -2716,7 +2724,6 @@
       "openRatio": "Open ratio {ratio}%",
       "snapshotMissing": "Snapshot missing",
       "calibrate": "Manual calibrate",
-      "calibrateSoon": "Manual calibrate · Coming soon",
       "refresh": "Refresh",
       "refreshPositions": "Refresh positions",
       "simulatedWarning": "Leader positions are simulated from operation logs and may differ from actual holdings",
@@ -2753,6 +2760,7 @@
         "change": "Change"
       },
       "results": {
+        "skipped": "Skipped",
         "success": "Success",
         "failed": "Failed",
         "info": "Info"
@@ -2790,6 +2798,7 @@
       },
       "reasons": {
         "target_volume_rounded_to_zero": "Order quantity is too small after precision rounding",
+        "task_position_unattributed": "This task has no position to reduce in its ledger. No order was placed.",
         "leader_positions_hidden_or_closed": "Trader copy project closed or positions hidden",
         "cookie_auth_expired": "Cookie authentication expired",
         "token_expired_auto_close": "IP and token expired, task auto-terminated",

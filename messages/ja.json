@@ -2352,8 +2352,9 @@
     },
     "followMode": {
       "label": "コピーモード",
-      "equityPreview": "口座資産連動コピー取引（プレビュー）",
-      "equityPreviewUnavailable": "この取引の組み合わせではプレビューを利用できません",
+      "equityPreview": "口座資産連動コピー取引",
+      "equityHelpLabel": "口座資産連動コピー取引について",
+      "equityTooltip": "新規建てや買い増し・売り増しの数量は、ご自身とトレーダーの口座の最新の純資産比率で計算します。トレーダーがポジションを縮小した場合は、このタスクで保有するポジションを同じ割合で縮小します。全決済時は、このタスクのポジションをすべて決済します。",
       "fixedRatio": "固定比率",
       "tooltip": "コピー比率 = 投資額 ÷ 基準トレーダー元本 × 倍率。投資額は比率計算のみに使用され、実際の資金上限を表すものではありません。"
     },
@@ -2417,6 +2418,7 @@
       "reverse": "逆張りコピー",
       "fastMode": "高速コピーモード",
       "tradeTrigger": {
+        "equityUnavailable": "口座資産連動コピー取引では、利確・損切りを現在ご利用いただけません。",
         "title": "利確・損切り",
         "tpLabel": "利確率 (%)",
         "slLabel": "損切り率 (%)",
@@ -2602,7 +2604,12 @@
       "title": "タスクのポジション調整",
       "edit": "数量を調整",
       "note": "タスク台帳を更新します。取引は取引所でご自身で行ってください。",
-      "quantity": "新しい数量（Binance 単位）",
+      "quantity": "新しい数量（台帳の単位）",
+      "loading": "タスク台帳を読み込み中…",
+      "loadFailed": "タスク台帳を読み込めませんでした。",
+      "unavailable": "このタスクでは手動調整を利用できません。",
+      "empty": "調整できるポジションがありません。",
+      "retry": "再試行",
       "reason": "理由",
       "manual_exchange_adjustment": "取引所で手動調整済み",
       "ledger_correction": "タスク台帳の訂正",
@@ -2651,6 +2658,7 @@
         "followTrader": "トレーダーに従う",
         "notSet": "未設定",
         "fixedRatio": "固定比率",
+        "equityFollow": "口座資産連動コピー取引",
         "longOnly": "ロングのみ",
         "shortOnly": "ショートのみ",
         "uplRatioFollow": "損益率が{ratio}%未満のときコピー",
@@ -2716,7 +2724,6 @@
       "openRatio": "建玉比率 {ratio}%",
       "snapshotMissing": "スナップショットなし",
       "calibrate": "手動校正",
-      "calibrateSoon": "手動校正 · 近日公開",
       "refresh": "更新",
       "refreshPositions": "建玉を更新",
       "simulatedWarning": "トレーダー建玉は操作履歴からシミュレートしており、実建玉と異なる場合があります",
@@ -2753,6 +2760,7 @@
         "change": "変更"
       },
       "results": {
+        "skipped": "スキップ",
         "success": "成功",
         "failed": "失敗",
         "info": "情報"
@@ -2790,6 +2798,7 @@
       },
       "reasons": {
         "target_volume_rounded_to_zero": "取引精度制限により数量が過小で注文不可",
+        "task_position_unattributed": "このタスクの台帳に決済できるポジションがないため、注文をスキップしました。",
         "leader_positions_hidden_or_closed": "トレーダーがリード案件を閉じた、または建玉を非表示にした",
         "cookie_auth_expired": "Cookieの期限切れ。再取得後にコピーしてください",
         "token_expired_auto_close": "IPとTOKEN期限切れによりタスク自動終了",

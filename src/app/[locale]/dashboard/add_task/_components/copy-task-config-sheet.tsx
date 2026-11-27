@@ -18,7 +18,6 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { getApiOptions, getTraderBalance, addTask } from '@/api/task'
 import { request } from '@/api/request'
 import { settingsApi } from '@/api/settings'
-import { useDashboardAccess } from '@/components/dashboard/dashboard-access-provider'
 import { useDashboardRouter as useRouter } from '@/hooks/use-dashboard-router'
 
 import { TOUR_ANCHORS, tourAnchor } from '@/features/tour/anchors'
@@ -289,7 +288,7 @@ function buildConfigSummary(params: {
     items.push({ key: 'fastMode', label: t('summary.labels.fastMode'), value: t('summary.values.enabled'), tab: 'advanced' })
   }
 
-  if (toggles.trade_trigger_visible) {
+  if (formData.follow_type !== '3' && toggles.trade_trigger_visible) {
     items.push({
       key: 'tradeTrigger',
       label: t('summary.labels.tradeTrigger'),
@@ -790,34 +789,10 @@ export function CopyTaskConfigSheet({
       : null
 
   const selectedApi = apiOptions.find(api => String(api.id) === formData.api_id)
-  const previewExchange = Number(selectedApi?.platform ?? selectedApi?.exchange)
-  const previewApiId = (Number(selectedApi?.flag) === 1 ? [1, 3].includes(previewExchange) : previewExchange === 2)
-    ? formData.api_id
-    : ''
-  const previewScope = `${previewApiId}:${traderPlatform}:${mappedRoleType}`
-  const access = useDashboardAccess()
-  const [verifiedPreview, setVerifiedPreview] = useState<{ scope: string; access: typeof access } | null>(null)
-  useEffect(() => {
-    setVerifiedPreview(null)
-    if (
-      !isOpen || access.status !== 'ready' ||
-      !previewApiId || ![2, 7].includes(Number(traderPlatform)) || String(mappedRoleType) !== '1'
-    ) return
-    let active = true
-    request<{ enabled: boolean }>('/taskadd/equity-preview/capability/', {
-      method: 'GET',
-      cache: 'no-store',
-      silent: true,
-      params: { api_id: previewApiId, trader_platform: traderPlatform, role_type: mappedRoleType }
-    })
-      .then(response => {
-        if (active && response.code === 0 && response.data?.enabled === true) setVerifiedPreview({ scope: previewScope, access })
-      })
-      .catch(() => {})
-    return () => { active = false }
-  }, [isOpen, previewApiId, traderPlatform, mappedRoleType, previewScope, access])
-  const equityPreviewAllowed = isOpen && verifiedPreview?.scope === previewScope && verifiedPreview.access === access
+  const showEquityOption = [2, 7].includes(Number(traderPlatform)) && String(mappedRoleType) === '1'
   const equityPreviewSelected = formData.follow_type === '3'
+  const tradeTriggerEnabled = !equityPreviewSelected && toggles.trade_trigger_visible
+
   const selectedApiName =
     selectedApi?.api_name ||
     (formData.api_id ? t('apiSelect.fallbackName', { id: formData.api_id }) : t('apiSelect.unselected'))
@@ -842,10 +817,6 @@ export function CopyTaskConfigSheet({
   }
 
   const handleSubmit = async () => {
-    if (equityPreviewSelected && !equityPreviewAllowed) {
-      toast.error(t('followMode.equityPreviewUnavailable'))
-      return
-    }
     if (!agreedToProtocol) {
       toast.error(t('toast.agreeProtocolFirst'))
       return
@@ -885,7 +856,7 @@ export function CopyTaskConfigSheet({
         first_open_type: disableIntervalOpen ? '1' : String(formData.first_open_type),
         uplRatio: formData.uplRatio,
         first_order_set:
-          equityPreviewSelected || (isFomoFollow && Number(formData.first_order_set) === 3)
+          isFomoFollow && Number(formData.first_order_set) === 3
             ? '1'
             : String(formData.first_order_set),
         posSide_set: toggles.posSide_set_visible ? '2' : '1',
@@ -893,9 +864,9 @@ export function CopyTaskConfigSheet({
         reduce_ratio: '0',
         fast_mode: toggles.fast_mode_visible ? '1' : '0',
         ...(!equityPreviewSelected && { benchMark: formData.benchMark, investment: formData.investment }),
-        trade_trigger_mode: toggles.trade_trigger_visible ? '1' : '0',
-        sl_trigger_px: toggles.trade_trigger_visible ? toggles.sl_trigger_px : '0',
-        tp_trigger_px: toggles.trade_trigger_visible ? toggles.tp_trigger_px : '0',
+        trade_trigger_mode: tradeTriggerEnabled ? '1' : '0',
+        sl_trigger_px: tradeTriggerEnabled ? toggles.sl_trigger_px : '0',
+        tp_trigger_px: tradeTriggerEnabled ? toggles.tp_trigger_px : '0',
         pos_mode: toggles.pos_visible ? '1' : '0',
         pos_value: toggles.pos_visible ? toggles.pos_value : '',
         vol24h_mode: toggles.vol24h_visible ? '1' : '0',
@@ -1140,16 +1111,30 @@ export function CopyTaskConfigSheet({
                       </TooltipProvider>
                     </div>
                   </label>
-                  {equityPreviewAllowed && (
-                    <label className='flex cursor-pointer items-center gap-2'>
-                      <Checkbox
-                        checked={equityPreviewSelected}
-                        onCheckedChange={checked => {
-                          if (checked) setFormData(prev => ({ ...prev, follow_type: '3', first_order_set: 1 }))
-                        }}
-                      />
-                      <span className='text-sm'>{t('followMode.equityPreview')}</span>
-                    </label>
+                  {showEquityOption && (
+                    <div className='flex items-center gap-1'>
+                      <label className='flex cursor-pointer items-center gap-2'>
+                        <Checkbox
+                          checked={equityPreviewSelected}
+                          onCheckedChange={checked => {
+                            if (checked) updateForm('follow_type', '3')
+                          }}
+                        />
+                        <span className='text-sm'>{t('followMode.equityPreview')}</span>
+                      </label>
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <button type='button' aria-label={t('followMode.equityHelpLabel')}>
+                              <CircleHelp aria-hidden='true' className='text-muted-foreground h-4 w-4' />
+                            </button>
+                          </TooltipTrigger>
+                          <TooltipContent className='max-w-[240px]'>
+                            <p>{t('followMode.equityTooltip')}</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </div>
                   )}
                 </div>
               </div>
@@ -1408,7 +1393,7 @@ export function CopyTaskConfigSheet({
                   >
                     <Checkbox
                       checked={formData.first_order_set === 2}
-                      disabled={equityPreviewSelected || !allCopyApi}
+                      disabled={!allCopyApi}
                       onCheckedChange={checked => {
                         if (checked) updateForm('first_order_set', 2)
                       }}
@@ -1420,7 +1405,7 @@ export function CopyTaskConfigSheet({
                   >
                     <Checkbox
                       checked={formData.first_order_set === 3}
-                      disabled={equityPreviewSelected || !allowCopyLossOnly}
+                      disabled={!allowCopyLossOnly}
                       onCheckedChange={checked => {
                         if (checked) updateForm('first_order_set', 3)
                       }}
@@ -1452,11 +1437,18 @@ export function CopyTaskConfigSheet({
                 <div className='flex items-center justify-between'>
                   <div className='text-sm font-medium'>{t('advanced.tradeTrigger.title')}</div>
                   <Switch
-                    checked={toggles.trade_trigger_visible}
+                    checked={tradeTriggerEnabled}
+                    disabled={equityPreviewSelected}
+                    aria-describedby={equityPreviewSelected ? 'equity-trade-trigger-hint' : undefined}
                     onCheckedChange={(v: boolean) => updateToggle('trade_trigger_visible', v)}
                   />
                 </div>
-                {toggles.trade_trigger_visible && (
+                {equityPreviewSelected && (
+                  <p id='equity-trade-trigger-hint' className='text-muted-foreground mt-2 text-xs'>
+                    {t('advanced.tradeTrigger.equityUnavailable')}
+                  </p>
+                )}
+                {tradeTriggerEnabled && (
                   <div className='animate-in fade-in mt-4 grid grid-cols-2 gap-4'>
                     <div className='space-y-2'>
                       <label className='text-sm font-medium'>{t('advanced.tradeTrigger.tpLabel')}</label>
@@ -1653,7 +1645,7 @@ export function CopyTaskConfigSheet({
                 isLoading ||
                 !agreedToProtocol ||
                 !formData.api_id ||
-                !formData.investment ||
+                (!equityPreviewSelected && !formData.investment) ||
                 (formData.lever_set === 2 && !formData.leverage)
               }
             >

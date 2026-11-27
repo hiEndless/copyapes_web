@@ -15,10 +15,6 @@ export function getPlatformName(val: number, t: TaskDetailTranslate) {
   return t('params.platforms.unknown')
 }
 
-export function getFollowType(t: TaskDetailTranslate) {
-  return t('params.values.fixedRatio')
-}
-
 export function getFirstOrderSetLabel(value: number | string | undefined, t: TaskDetailTranslate) {
   const v = String(value ?? '1')
 
@@ -88,6 +84,7 @@ export function buildTaskParameterList(
   t: TaskDetailTranslate
 ): TaskParameterItem[] {
   const list: TaskParameterItem[] = []
+  const isEquityFollow = String(task.follow_type) === '3'
 
   list.push({ label: t('params.labels.platform'), value: getPlatformName(task.trader_platform as number, t) })
   list.push({
@@ -104,12 +101,20 @@ export function buildTaskParameterList(
     label: t('params.labels.roleType'),
     value: getRoleType(task.role_type as number | string, task.trader_platform as number | string, t)
   })
-  list.push({ label: t('params.labels.followMode'), value: getFollowType(t) })
+  list.push({
+    label: t('params.labels.followMode'),
+    value: t(isEquityFollow ? 'params.values.equityFollow' : 'params.values.fixedRatio')
+  })
+
   if (!isDefaultMultiple(task.multiple)) {
     list.push({ label: t('params.labels.multiple'), value: task.multiple as string | number })
   }
-  list.push({ label: t('params.labels.investment'), value: task.investment as string | number })
-  list.push({ label: t('params.labels.benchMark'), value: task.benchMark as string | number })
+
+  if (!isEquityFollow) {
+    list.push({ label: t('params.labels.investment'), value: task.investment as string | number })
+    list.push({ label: t('params.labels.benchMark'), value: task.benchMark as string | number })
+  }
+
   list.push({
     label: t('params.labels.leverage'),
     value:
@@ -126,7 +131,7 @@ export function buildTaskParameterList(
     value: getFirstOrderSetLabel(task.first_order_set as number | string | undefined, t)
   })
 
-  if (String(task.trade_trigger_mode) === '1') {
+  if (!isEquityFollow && String(task.trade_trigger_mode) === '1') {
     list.push({
       label: t('params.labels.tp'),
       value:

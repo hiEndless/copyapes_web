@@ -38,8 +38,11 @@ const EVENT_CODE_TERMINATION_REASON_KEY: Record<string, string> = {
   task_follow_terminated_manual_close_required: 'task_follow_terminated_manual_close_required'
 }
 
+const TASK_POSITION_UNATTRIBUTED = 'task_position_unattributed'
+
 const KNOWN_REASON_KEYS = new Set([
   'target_volume_rounded_to_zero',
+  TASK_POSITION_UNATTRIBUTED,
   'leader_positions_hidden_or_closed',
   'cookie_auth_expired',
   'token_expired_auto_close',
@@ -108,7 +111,7 @@ export function getResultTagClass(resultTag: string) {
   if (result === 'success') {
     return 'rounded bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
   }
-  if (result === 'info') {
+  if (result === 'info' || result === 'skipped') {
     return 'rounded bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-700 dark:bg-blue-900/40 dark:text-blue-300'
   }
   return 'rounded bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'
@@ -363,7 +366,7 @@ export function createTaskLogFormatters(t: TranslateFn) {
     return {
       instId: asText(payload['inst_id'], asText(item?.inst_id, '-')),
       side: asText(payload['pos_side'], asText(item?.pos_side, '')).toUpperCase(),
-      resultTag: isTradeFailedLog(item) ? 'failed' : 'success'
+      resultTag: eventCode === TASK_POSITION_UNATTRIBUTED ? 'skipped' : isTradeFailedLog(item) ? 'failed' : 'success'
     }
   }
 
@@ -380,6 +383,11 @@ export function createTaskLogFormatters(t: TranslateFn) {
     if (isTerminationEvent(eventCode) || isFollowTradeTerminationLog(item)) {
       return formatTradeTerminationDescription()
     }
+
+    if (eventCode === TASK_POSITION_UNATTRIBUTED) {
+      return localizeReason(eventCode)
+    }
+
     const exchange = asText(payload['exchange'], '-')
     const volume = asNumberText(payload['delta_pos'], asNumberText(payload['trader_position_size'], '-'))
     const leverageWarningLine = formatLeverageWarningLine(payload)

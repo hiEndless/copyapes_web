@@ -2352,8 +2352,9 @@
     },
     "followMode": {
       "label": "카피 모드",
-      "equityPreview": "계정 자산 기준 카피 트레이딩 (미리보기)",
-      "equityPreviewUnavailable": "이 거래 조합에서는 미리보기를 사용할 수 없습니다",
+      "equityPreview": "계정 자산 기준 카피 트레이딩",
+      "equityHelpLabel": "계정 자산 기준 카피 트레이딩 안내",
+      "equityTooltip": "포지션을 열거나 늘릴 때는 내 계정과 트레이더 계정의 실시간 순자산 비율로 주문 수량을 계산합니다. 트레이더가 포지션을 줄이면 이 작업의 포지션도 같은 비율로 줄이며, 트레이더가 포지션을 닫으면 이 작업의 포지션도 닫습니다.",
       "fixedRatio": "고정 비율",
       "tooltip": "카피 비율 = 투자 금액 / 기준 트레이더 원금 × 배수. 투자 금액은 비율 계산에만 사용되며 실제 사용 자금 상한을 의미하지 않습니다."
     },
@@ -2417,6 +2418,7 @@
       "reverse": "역방향 카피",
       "fastMode": "고속 카피 모드",
       "tradeTrigger": {
+        "equityUnavailable": "계정 자산 기준 카피 트레이딩에서는 익절과 손절을 아직 지원하지 않습니다.",
         "title": "익절/손절",
         "tpLabel": "익절 비율 (%)",
         "slLabel": "손절 비율 (%)",
@@ -2602,7 +2604,12 @@
       "title": "작업 포지션 보정",
       "edit": "귀속 수량 조정",
       "note": "작업 원장을 갱신합니다. 거래가 필요하면 거래소에서 직접 진행하세요.",
-      "quantity": "새 수량(바이낸스 단위)",
+      "quantity": "새 수량(원장 단위)",
+      "loading": "작업 원장을 불러오는 중…",
+      "loadFailed": "작업 원장을 불러오지 못했습니다.",
+      "unavailable": "이 작업에서는 수동 보정을 사용할 수 없습니다.",
+      "empty": "보정할 작업 포지션이 없습니다.",
+      "retry": "다시 시도",
       "reason": "사유",
       "manual_exchange_adjustment": "거래소에서 직접 조정",
       "ledger_correction": "작업 원장 수정",
@@ -2651,6 +2658,7 @@
         "followTrader": "트레이더 따름",
         "notSet": "미설정",
         "fixedRatio": "고정 비율",
+        "equityFollow": "계정 자산 기준 카피 트레이딩",
         "longOnly": "롱만",
         "shortOnly": "숏만",
         "uplRatioFollow": "수익률 {ratio}% 미만일 때 카피",
@@ -2716,7 +2724,6 @@
       "openRatio": "진입 비율 {ratio}%",
       "snapshotMissing": "스냅샷 없음",
       "calibrate": "수동 보정",
-      "calibrateSoon": "수동 보정 · 곧 제공",
       "refresh": "새로고침",
       "refreshPositions": "포지션 새로고침",
       "simulatedWarning": "트레이더 포지션은 조작 기록으로 시뮬레이션되어 실제와 다를 수 있습니다",
@@ -2753,6 +2760,7 @@
         "change": "변경"
       },
       "results": {
+        "skipped": "건너뜀",
         "success": "성공",
         "failed": "실패",
         "info": "안내"
@@ -2790,6 +2798,7 @@
       },
       "reasons": {
         "target_volume_rounded_to_zero": "거래 정밀도 제한으로 수량이 너무 작아 주문 불가",
+        "task_position_unattributed": "이 작업의 원장에 줄일 포지션이 없어 주문을 건너뛰었습니다.",
         "leader_positions_hidden_or_closed": "트레이더가 리드 프로젝트를 닫았거나 포지션을 숨김",
         "cookie_auth_expired": "Cookie 만료. 다시 가져온 후 카피하세요",
         "token_expired_auto_close": "IP와 TOKEN 만료로 작업 자동 종료",

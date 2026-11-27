@@ -2354,8 +2354,9 @@
     },
     "followMode": {
       "label": "跟单模式",
-      "equityPreview": "全仓跟单（预览）",
-      "equityPreviewUnavailable": "当前交易组合未开放全仓跟单预览",
+      "equityPreview": "全仓跟单",
+      "equityHelpLabel": "全仓跟单说明",
+      "equityTooltip": "开仓、加仓时按你的账户与交易员账户的实时权益比例计算跟单量。交易员减仓时，本任务已跟随的仓位按相同比例减仓。交易员平仓时，平掉本任务跟随的仓位。",
       "fixedRatio": "固定比例",
       "tooltip": "跟单比例 = 跟单投资额 / 对标交易员本金 × 倍数。跟单投资额只用于计算交易比例，不代表实际使用资金上限。"
     },
@@ -2419,6 +2420,7 @@
       "reverse": "反向跟单",
       "fastMode": "极速跟单",
       "tradeTrigger": {
+        "equityUnavailable": "全仓跟单暂不支持交易止盈止损。",
         "title": "交易止盈止损",
         "tpLabel": "止盈百分比",
         "slLabel": "止损百分比",
@@ -2604,7 +2606,12 @@
       "title": "任务仓位校准",
       "edit": "调整归属量",
       "note": "此操作只更新任务账本。如需交易，请自行在交易所操作。",
-      "quantity": "新数量（币安单位）",
+      "quantity": "新数量（账本单位）",
+      "loading": "正在读取任务账本…",
+      "loadFailed": "无法读取任务账本。",
+      "unavailable": "当前任务无法使用手动校准。",
+      "empty": "暂无可校准的任务仓位。",
+      "retry": "重试",
       "reason": "原因",
       "manual_exchange_adjustment": "已在交易所手动调整",
       "ledger_correction": "纠正任务账本",
@@ -2653,6 +2660,7 @@
         "followTrader": "跟随交易员",
         "notSet": "未设置",
         "fixedRatio": "固定比例",
+        "equityFollow": "全仓跟单",
         "longOnly": "只开多单",
         "shortOnly": "只开空单",
         "uplRatioFollow": "收益率小于{ratio}%时跟单",
@@ -2717,8 +2725,7 @@
       "positionCount": "{count} 个仓位",
       "openRatio": "开仓比例 {ratio}%",
       "snapshotMissing": "快照缺失",
-      "calibrate": "手动校准",
-      "calibrateSoon": "手动校准 · 即将上线",
+      "calibrate": "手动调整",
       "refresh": "刷新",
       "refreshPositions": "刷新仓位",
       "simulatedWarning": "交易员持仓根据操作记录模拟建仓，与实际持仓可能存在出入",
@@ -2755,6 +2762,7 @@
         "change": "变更"
       },
       "results": {
+        "skipped": "已跳过",
         "success": "成功",
         "failed": "失败",
         "info": "提示"
@@ -2792,6 +2800,7 @@
       },
       "reasons": {
         "target_volume_rounded_to_zero": "由于币种交易精度限制，交易量过低，无法下单",
+        "task_position_unattributed": "当前任务账本无可减仓位，已跳过本次跟单。",
         "leader_positions_hidden_or_closed": "交易员已关闭带单项目或隐藏了仓位",
         "cookie_auth_expired": "Cookie已过期，请重新获取后再跟单",
         "token_expired_auto_close": "IP和TOKEN过期，任务自动终止",

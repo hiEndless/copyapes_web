@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 
 import { useTranslations } from 'next-intl'
 
@@ -13,16 +13,19 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
-type Draft = { position: EquityCalibrationPosition; quantity: string; reason: EquityCalibrationRequest['reason'] }
+const quantityPattern = '[0-9]{1,18}(\\.[0-9]{1,8})?'
+const validQuantity = new RegExp(`^${quantityPattern}$`)
 
-export function TaskEquityCalibration({ taskId }: { taskId: string }) {
-  const t = useTranslations('DashboardTaskDetail.calibration')
+export function calibrationPositionKey(position: EquityCalibrationPosition) {
+  return `${position.symbol}|${position.margin_mode}|${position.position_side}`
+}
+
+export function useTaskEquityCalibration(taskId: string, enabled: boolean, onSaved: () => void) {
   const [positions, setPositions] = useState<EquityCalibrationPosition[]>([])
-  const [draft, setDraft] = useState<Draft | null>(null)
   const [busy, setBusy] = useState(false)
   const [feedback, setFeedback] = useState<'saved' | 'failed' | 'conflict' | null>(null)
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'loadFailed' | 'unavailable'>('loading')
   const [reload, setReload] = useState(0)
-  const pending = useRef<EquityCalibrationRequest | null>(null)
   const submitting = useRef(false)
   const mounted = useRef(false)
 
@@ -33,24 +36,32 @@ export function TaskEquityCalibration({ taskId }: { taskId: string }) {
   }, [])
 
   useEffect(() => {
+    if (!enabled) return
+
     const controller = new AbortController()
 
     void getEquityCalibrationPositions(taskId, controller.signal).then(result => {
-      if (!controller.signal.aborted && result.code === 0) setPositions(result.data?.positions ?? [])
+      if (controller.signal.aborted) return
+
+      if (result.code === 0) {
+        setPositions(result.data?.positions ?? [])
+        setLoadState('ready')
+      } else {
+        setLoadState((result.detail as unknown) === 'calibration_disabled' ? 'unavailable' : 'loadFailed')
+      }
     })
 
     return () => controller.abort()
-  }, [taskId, reload])
+  }, [taskId, enabled, reload])
 
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (!draft || submitting.current || !/^[0-9]{1,18}(\.[0-9]{1,8})?$/.test(draft.quantity)) return
+  function reloadPositions() {
+    setFeedback(null)
+    setLoadState('loading')
+    setReload(value => value + 1)
+  }
 
-    const body = pending.current ?? {
-      ...draft.position, quantity: draft.quantity, reason: draft.reason, request_id: crypto.randomUUID()
-    }
-
-    pending.current = body
+  async function save(body: EquityCalibrationRequest) {
+    if (submitting.current) return
     submitting.current = true
     setBusy(true)
     setFeedback(null)
@@ -58,25 +69,22 @@ export function TaskEquityCalibration({ taskId }: { taskId: string }) {
     try {
       const result = await calibrateEquityPosition(taskId, body)
 
+      if (result.code === 0 && result.data) onSaved()
       if (!mounted.current) return
 
       if (result.code === 0 && result.data) {
         const saved = result.data
+        const key = calibrationPositionKey(body)
 
-        setPositions(previous => previous.flatMap(position => (
-          position === draft.position
-            ? Number(saved.quantity) === 0 ? [] : [{ ...position, quantity: saved.quantity, revision: saved.revision }]
-            : [position]
-        )))
-        pending.current = null
-        setDraft(null)
+        setPositions(previous => previous.flatMap(position => {
+          if (calibrationPositionKey(position) !== key) return [position]
+
+          return Number(saved.quantity) === 0 ? [] : [{ ...position, quantity: saved.quantity, revision: saved.revision }]
+        }))
         setFeedback('saved')
-        setReload(value => value + 1)
       } else if ((result.detail as unknown) === 'position_version_conflict') {
-        pending.current = null
-        setDraft(null)
+        reloadPositions()
         setFeedback('conflict')
-        setReload(value => value + 1)
       } else {
         setFeedback('failed')
       }
@@ -86,53 +94,52 @@ export function TaskEquityCalibration({ taskId }: { taskId: string }) {
     }
   }
 
-  function edit(next: Draft | null) {
-    pending.current = null
-    setFeedback(null)
-    setDraft(next)
+  return { positions, busy, feedback, loadState, reloadPositions, save }
+}
+
+export function TaskEquityCalibration({
+  position, unit, disabled, onSave
+}: {
+  position: EquityCalibrationPosition
+  unit?: string
+  disabled: boolean
+  onSave: (body: EquityCalibrationRequest) => Promise<void>
+}) {
+  const t = useTranslations('DashboardTaskDetail.calibration')
+  const [quantity, setQuantity] = useState(position.quantity)
+  const pending = useRef<EquityCalibrationRequest | null>(null)
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (disabled || quantity === position.quantity || !validQuantity.test(quantity)) return
+
+    const body = pending.current ?? {
+      ...position, quantity, reason: 'ledger_correction', request_id: crypto.randomUUID()
+    }
+
+    pending.current = body
+    void onSave(body)
   }
 
-  if (!positions.length && !feedback) return null
-
   return (
-    <section className='rounded-xl border bg-card p-4' aria-label={t('title')}>
-      <h3 className='text-sm font-semibold'>{t('title')}</h3>
-      <ul className='mt-3 space-y-2'>
-        {positions.map(position => (
-          <li key={`${position.symbol}:${position.position_side}:${position.margin_mode}`} className='flex flex-wrap items-center justify-between gap-2'>
-            <span className='text-sm tabular-nums'>
-              {position.symbol} · {t(position.position_side)} · {t(position.margin_mode)} · {position.quantity}
-            </span>
-            <Button type='button' size='sm' variant='outline' disabled={busy} onClick={() => edit({
-              position, quantity: position.quantity, reason: 'manual_exchange_adjustment'
-            })}>{t('edit')}</Button>
-          </li>
-        ))}
-      </ul>
-      {draft && (
-        <form onSubmit={submit} className='mt-4 space-y-3'>
-          <p className='text-sm text-muted-foreground'>{draft.position.symbol} · {t(draft.position.position_side)} · {t('note')}</p>
-          <label className='block space-y-1 text-sm'>
-            <span>{t('quantity')}</span>
-            <Input inputMode='decimal' pattern='[0-9]{1,18}(\.[0-9]{1,8})?' required
-              value={draft.quantity} disabled={busy}
-              onChange={event => edit({ ...draft, quantity: event.target.value })} />
-          </label>
-          <label className='block space-y-1 text-sm'>
-            <span>{t('reason')}</span>
-            <select className='block rounded-md border bg-background p-2' value={draft.reason} disabled={busy}
-              onChange={event => edit({ ...draft, reason: event.target.value as Draft['reason'] })}>
-              <option value='manual_exchange_adjustment'>{t('manual_exchange_adjustment')}</option>
-              <option value='ledger_correction'>{t('ledger_correction')}</option>
-            </select>
-          </label>
-          <div className='flex gap-2'>
-            <Button type='submit' size='sm' disabled={busy}>{t('save')}</Button>
-            <Button type='button' size='sm' variant='ghost' disabled={busy} onClick={() => edit(null)}>{t('cancel')}</Button>
-          </div>
-        </form>
-      )}
-      {feedback && <p role='status' className='mt-3 text-sm'>{t(feedback)}</p>}
-    </section>
+    <form onSubmit={submit} className='flex items-center justify-end gap-2'>
+      <Input
+        aria-label={`${position.symbol} · ${t(position.position_side)} · ${t(position.margin_mode)} · ${t('quantity')}`}
+        className='h-8 w-24 text-right font-mono tabular-nums'
+        inputMode='decimal'
+        pattern={quantityPattern}
+        value={quantity}
+        disabled={disabled}
+        required
+        onChange={event => {
+          pending.current = null
+          setQuantity(event.target.value)
+        }}
+      />
+      {unit ? <span className='text-xs'>{unit}</span> : null}
+      <Button type='submit' size='sm' disabled={disabled || quantity === position.quantity || !validQuantity.test(quantity)}>
+        {t('save')}
+      </Button>
+    </form>
   )
 }

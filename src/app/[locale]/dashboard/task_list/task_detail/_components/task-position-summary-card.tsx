@@ -25,11 +25,13 @@ import {
 } from '../_lib/position-display'
 import { buildFollowRatioFromTask } from '@/lib/follow-ratio'
 import { useTaskPositionSummary } from '../_hooks/use-task-position-summary'
+import { calibrationPositionKey, TaskEquityCalibration, useTaskEquityCalibration } from './task-equity-calibration'
 
 type TaskPositionSummaryCardProps = {
   taskId: string
   locale: string
   task?: Record<string, unknown> | null
+  canCalibrate?: boolean
   showSimulatedWarning?: boolean
 }
 
@@ -38,6 +40,8 @@ type PositionTableProps = {
   showLeaderColumn?: boolean
   emptyText?: string
   traderPlatform?: number | string | null
+  reverseFollow?: boolean
+  calibration?: ReturnType<typeof useTaskEquityCalibration>
 }
 
 const tableShellClass = 'overflow-hidden rounded-xl border border-border/60 bg-background/80'
@@ -74,7 +78,9 @@ function PositionTable({
   positions,
   showLeaderColumn = true,
   emptyText,
-  traderPlatform
+  traderPlatform,
+  reverseFollow = false,
+  calibration
 }: PositionTableProps) {
   const t = useTranslations('DashboardTaskDetail')
 
@@ -110,8 +116,12 @@ function PositionTable({
           {positions.map((item, index) => {
             const sideLabel = formatPosSideLabel(item.posSide, item.side, t)
             const sideTagClass = getPositionSideTagClass(item.posSide, item.side)
+            const followSide = String(item.follow_position?.posSide ?? '')
+            const followSideLabel = formatPosSideLabel(followSide, undefined, t)
             const mgnModeLabel = formatMgnModeLabel(item.mgnMode, t)
             const symbolLabel = formatPositionSymbol(item)
+            const ledgerKey = String(item.follow_position?.position_key ?? '').split('|').slice(1).join('|')
+            const editablePosition = calibration?.positions.find(position => calibrationPositionKey(position) === ledgerKey)
 
             return (
               <TableRow
@@ -139,9 +149,26 @@ function PositionTable({
                   </TableCell>
                 ) : null}
                 <TableCell className='bg-emerald-500/[0.03] px-4 py-3 text-right dark:bg-emerald-500/[0.06]'>
-                  <span className='font-mono text-sm font-semibold tabular-nums text-emerald-600 dark:text-emerald-400'>
-                    {formatPositionAmountWithUnit(item.follow_pos, item.follow_pos_unit)}
-                  </span>
+                  <div className='flex items-center justify-end gap-2'>
+                    {reverseFollow && followSideLabel !== '-' ? (
+                      <span className={cn(getPositionSideTagClass(followSide), 'px-1.5 py-0 text-[10px] leading-5')}>
+                        {followSideLabel}
+                      </span>
+                    ) : null}
+                    {calibration && editablePosition ? (
+                      <TaskEquityCalibration
+                        key={`${ledgerKey}|${editablePosition.revision}`}
+                        position={editablePosition}
+                        unit={item.follow_pos_unit}
+                        disabled={calibration.busy}
+                        onSave={calibration.save}
+                      />
+                    ) : (
+                      <span className='font-mono text-sm font-semibold tabular-nums text-emerald-600 dark:text-emerald-400'>
+                        {formatPositionAmountWithUnit(item.follow_pos, item.follow_pos_unit)}
+                      </span>
+                    )}
+                  </div>
                 </TableCell>
               </TableRow>
             )
@@ -156,11 +183,16 @@ export function TaskPositionSummaryCard({
   taskId,
   locale,
   task,
+  canCalibrate = false,
   showSimulatedWarning = false
 }: TaskPositionSummaryCardProps) {
   const t = useTranslations('DashboardTaskDetail')
   const { summary, loading, refreshing, refresh } = useTaskPositionSummary({ taskId })
   const [followOnlyOpen, setFollowOnlyOpen] = React.useState(false)
+  const [editing, setEditing] = React.useState(false)
+  const calibrationActive = canCalibrate && editing
+  const calibration = useTaskEquityCalibration(taskId, calibrationActive, refresh)
+  const editableCalibration = calibrationActive && calibration.loadState === 'ready' ? calibration : undefined
   const followRatioPreview = React.useMemo(() => buildFollowRatioFromTask(task), [task])
 
   const positions = summary?.positions ?? []
@@ -203,30 +235,39 @@ export function TaskPositionSummaryCard({
 
         <TooltipProvider>
           <div className='flex shrink-0 items-center gap-0.5'>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span>
+            {canCalibrate && (
+              <Tooltip>
+                <TooltipTrigger asChild>
                   <Button
-                    variant='ghost'
+                    type='button'
+                    variant={calibrationActive ? 'secondary' : 'ghost'}
                     size='icon'
-                    disabled
-                    className='text-muted-foreground h-7 w-7'
+                    className='h-7 w-7'
                     aria-label={t('positions.calibrate')}
+                    aria-pressed={calibrationActive}
+                    disabled={loading || calibration.busy}
+                    onClick={() => {
+                      if (!calibrationActive) calibration.reloadPositions()
+                      setEditing(!calibrationActive)
+                    }}
                   >
                     <SlidersHorizontal className='h-3.5 w-3.5' />
                   </Button>
-                </span>
-              </TooltipTrigger>
-              <TooltipContent>{t('positions.calibrateSoon')}</TooltipContent>
-            </Tooltip>
+                </TooltipTrigger>
+                <TooltipContent>{t('positions.calibrate')}</TooltipContent>
+              </Tooltip>
+            )}
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
                   variant='ghost'
                   size='icon'
                   className='h-7 w-7'
-                  onClick={refresh}
-                  disabled={loading || refreshing}
+                  onClick={() => {
+                    refresh()
+                    if (calibrationActive) calibration.reloadPositions()
+                  }}
+                  disabled={loading || refreshing || calibration.busy}
                   aria-label={t('positions.refresh')}
                 >
                   <RefreshCw className={cn('h-3.5 w-3.5', refreshing && 'animate-spin')} />
@@ -237,6 +278,23 @@ export function TaskPositionSummaryCard({
           </div>
         </TooltipProvider>
       </div>
+
+      {calibrationActive && (
+        <div className='space-y-1 px-1 text-xs text-muted-foreground'>
+          {editableCalibration && editableCalibration.positions.length > 0 && <p>{t('calibration.note')}</p>}
+          {calibration.feedback && <p role='status'>{t(`calibration.${calibration.feedback}`)}</p>}
+          {calibration.loadState !== 'ready' ? (
+            <div className='flex items-center gap-2'>
+              <p role='status'>{t(`calibration.${calibration.loadState}`)}</p>
+              {calibration.loadState === 'loadFailed' && (
+                <Button type='button' size='sm' variant='outline' onClick={calibration.reloadPositions}>
+                  {t('calibration.retry')}
+                </Button>
+              )}
+            </div>
+          ) : calibration.positions.length === 0 && <p>{t('calibration.empty')}</p>}
+        </div>
+      )}
 
       {showSimulatedWarning ? (
         <div className='flex items-start gap-2 rounded-lg border border-blue-200/70 bg-blue-50/70 px-3 py-2 text-xs leading-relaxed text-blue-800 dark:border-blue-900/40 dark:bg-blue-950/25 dark:text-blue-200'>
@@ -249,7 +307,12 @@ export function TaskPositionSummaryCard({
         <PositionSkeleton />
       ) : (
         <>
-          <PositionTable positions={positions} traderPlatform={traderPlatform} />
+          <PositionTable
+            positions={positions}
+            traderPlatform={traderPlatform}
+            reverseFollow={String(task?.posSide_set) === '2'}
+            calibration={editableCalibration}
+          />
 
           {followOnlyPositions.length > 0 ? (
             <Collapsible open={followOnlyOpen} onOpenChange={setFollowOnlyOpen} className='pt-1'>
@@ -276,6 +339,7 @@ export function TaskPositionSummaryCard({
                   showLeaderColumn={false}
                   emptyText={t('positions.emptyAbnormal')}
                   traderPlatform={traderPlatform}
+                  calibration={editableCalibration}
                 />
               </CollapsibleContent>
             </Collapsible>

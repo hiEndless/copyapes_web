@@ -2354,8 +2354,9 @@
     },
     "followMode": {
       "label": "跟單模式",
-      "equityPreview": "全倉跟單（預覽）",
-      "equityPreviewUnavailable": "目前交易組合尚未開放全倉跟單預覽",
+      "equityPreview": "全倉跟單",
+      "equityHelpLabel": "全倉跟單說明",
+      "equityTooltip": "開倉、加倉時依你的帳戶與交易員帳戶的即時權益比例計算跟單量。交易員減倉時，本任務已跟隨的倉位按相同比例減倉。交易員平倉時，平掉本任務跟隨的倉位。",
       "fixedRatio": "固定比例",
       "tooltip": "跟單比例 = 跟單投資額 / 對標交易員本金 × 倍數。跟單投資額只用於計算交易比例，不代表實際使用資金上限。"
     },
@@ -2419,6 +2420,7 @@
       "reverse": "反向跟單",
       "fastMode": "極速跟單",
       "tradeTrigger": {
+        "equityUnavailable": "全倉跟單暫不支援交易止盈止損。",
         "title": "交易止盈止損",
         "tpLabel": "止盈百分比",
         "slLabel": "止損百分比",
@@ -2604,7 +2606,12 @@
       "title": "任務倉位校準",
       "edit": "調整歸屬量",
       "note": "此操作只更新任務帳本。如需交易，請自行在交易所操作。",
-      "quantity": "新數量（幣安單位）",
+      "quantity": "新數量（帳本單位）",
+      "loading": "正在讀取任務帳本…",
+      "loadFailed": "無法讀取任務帳本。",
+      "unavailable": "目前任務無法使用手動校準。",
+      "empty": "暫無可校準的任務倉位。",
+      "retry": "重試",
       "reason": "原因",
       "manual_exchange_adjustment": "已在交易所手動調整",
       "ledger_correction": "更正任務帳本",
@@ -2653,6 +2660,7 @@
         "followTrader": "跟隨交易員",
         "notSet": "未設定",
         "fixedRatio": "固定比例",
+        "equityFollow": "全倉跟單",
         "longOnly": "只開多單",
         "shortOnly": "只開空單",
         "uplRatioFollow": "收益率小於{ratio}%時跟單",
@@ -2717,8 +2725,7 @@
       "positionCount": "{count} 個倉位",
       "openRatio": "開倉比例 {ratio}%",
       "snapshotMissing": "快照缺失",
-      "calibrate": "手動校準",
-      "calibrateSoon": "手動校準 · 即將上線",
+      "calibrate": "手動調整",
       "refresh": "重新整理",
       "refreshPositions": "重新整理倉位",
       "simulatedWarning": "交易員持倉根據操作記錄模擬建倉，與實際持倉可能存在出入",
@@ -2755,6 +2762,7 @@
         "change": "變更"
       },
       "results": {
+        "skipped": "已略過",
         "success": "成功",
         "failed": "失敗",
         "info": "提示"
@@ -2792,6 +2800,7 @@
       },
       "reasons": {
         "target_volume_rounded_to_zero": "由於幣種交易精度限制，交易量過低，無法下單",
+        "task_position_unattributed": "目前任務帳本無可減倉位，已略過本次跟單。",
         "leader_positions_hidden_or_closed": "交易員已關閉帶單專案或隱藏了倉位",
         "cookie_auth_expired": "Cookie已過期，請重新取得後再跟單",
         "token_expired_auto_close": "IP和TOKEN過期，任務自動終止",
