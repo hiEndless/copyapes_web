@@ -414,7 +414,7 @@ export const TOURS: TourDef[] = [
       {
         anchor: TOUR_ANCHORS.exchangeTaskType,
         title: '选对交易员类型',
-        description: 'OKX 分「合约带单」和「个人概况」，币安分「公开带单」和「隐藏带单」。类型和实际不符会导致取不到信号。',
+        description: 'OKX 分「合约带单」和「个人概况」，币安仅保留「隐藏带单」。公开带单已下线。类型和实际不符会导致取不到信号。',
         side: 'top',
         align: 'start'
       },

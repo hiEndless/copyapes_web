@@ -907,7 +907,7 @@
           },
           {
             "title": "选对交易员类型",
-            "description": "OKX 分「合约带单」和「个人概况」，币安分「公开带单」和「隐藏带单」。类型和实际不符会导致取不到信号。"
+            "description": "OKX 分「合约带单」和「个人概况」，币安仅保留「隐藏带单」。公开带单已下线。类型和实际不符会导致取不到信号。"
           },
           {
             "title": "进入跟单配置",
@@ -2151,7 +2151,7 @@
         "title": "币安交易所延迟提示：",
         "notice": "此延迟为交易所官方设置，非跟单工具所导致！",
         "publicLabel": "跟单公开实盘：",
-        "publicDesc": "受币安自身风控影响，会有20s到3分钟不等的随机延迟，正式跟单请使用cookie跟单或无延迟跟单",
+        "publicDesc": "由于币安政策影响，在没有登陆币安账号的情况下，即使仓位公开，延迟也接近5分钟，该模式已下线。请使用cookie跟单或者无延迟跟单模式进行跟单。不想维护cookie，可继续选择隐藏模式跟单。",
         "hiddenLabel": "跟单隐藏实盘：",
         "hiddenDesc": "开仓、加仓、减仓、平仓均有2分钟延迟"
       }
@@ -2357,6 +2357,7 @@
       "equityPreview": "全仓跟单",
       "equityHelpLabel": "全仓跟单说明",
       "equityTooltip": "开仓、加仓时按你的账户与交易员账户的实时权益比例计算跟单量。交易员减仓时，本任务已跟随的仓位按相同比例减仓。交易员平仓时，平掉本任务跟随的仓位。",
+      "hlqEquityScope": "HLQ 全仓跟单支持标准账户的主合约市场。",
       "fixedRatio": "固定比例",
       "tooltip": "跟单比例 = 跟单投资额 / 对标交易员本金 × 倍数。跟单投资额只用于计算交易比例，不代表实际使用资金上限。"
     },
@@ -2760,6 +2761,21 @@
         "reduce": "减仓",
         "close": "平仓",
         "change": "变更"
+      },
+      "equityRead": {
+        "skipped": "开加仓已跳过，无法确认账户权益。",
+        "leader": "交易员",
+        "follower": "跟单账户",
+        "detail": "{side}：{reason}，尝试 {attempts} 次",
+        "reasons": {
+          "invalid_value": "权益无效",
+          "api_unavailable": "API 不可用",
+          "exchange_error": "交易所返回错误",
+          "network_error": "网络错误",
+          "binding_unavailable": "账户绑定不可用",
+          "query_failed": "查询失败",
+          "stale_value": "权益已过期"
+        }
       },
       "results": {
         "skipped": "已跳过",

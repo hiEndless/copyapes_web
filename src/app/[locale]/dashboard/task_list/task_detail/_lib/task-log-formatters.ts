@@ -39,6 +39,11 @@ const EVENT_CODE_TERMINATION_REASON_KEY: Record<string, string> = {
 }
 
 const TASK_POSITION_UNATTRIBUTED = 'task_position_unattributed'
+const EQUITY_READ_FAILED = 'equity_read_failed'
+const EQUITY_READ_REASONS = new Set([
+  'invalid_value', 'api_unavailable', 'exchange_error', 'network_error',
+  'binding_unavailable', 'query_failed', 'stale_value'
+])
 
 const KNOWN_REASON_KEYS = new Set([
   'target_volume_rounded_to_zero',
@@ -366,7 +371,8 @@ export function createTaskLogFormatters(t: TranslateFn) {
     return {
       instId: asText(payload['inst_id'], asText(item?.inst_id, '-')),
       side: asText(payload['pos_side'], asText(item?.pos_side, '')).toUpperCase(),
-      resultTag: eventCode === TASK_POSITION_UNATTRIBUTED ? 'skipped' : isTradeFailedLog(item) ? 'failed' : 'success'
+      resultTag: [TASK_POSITION_UNATTRIBUTED, EQUITY_READ_FAILED].includes(eventCode)
+        ? 'skipped' : isTradeFailedLog(item) ? 'failed' : 'success'
     }
   }
 
@@ -386,6 +392,24 @@ export function createTaskLogFormatters(t: TranslateFn) {
 
     if (eventCode === TASK_POSITION_UNATTRIBUTED) {
       return localizeReason(eventCode)
+    }
+
+    if (eventCode === EQUITY_READ_FAILED) {
+      const failures = Array.isArray(payload.equity_failures) ? payload.equity_failures : []
+      const details = failures.flatMap(failure => {
+        if (!failure || !['leader', 'follower'].includes(failure.side)) return []
+
+        const reason = EQUITY_READ_REASONS.has(failure.reason) ? failure.reason : 'query_failed'
+        const line = t('logs.equityRead.detail', {
+          side: t(`logs.equityRead.${failure.side}`),
+          reason: t(`logs.equityRead.reasons.${reason}`),
+          attempts: asNumberText(failure.attempts)
+        })
+
+        return [failure.code ? `${line} (${asText(failure.code)})` : line]
+      })
+
+      return [t('logs.equityRead.skipped'), ...details].join('\n')
     }
 
     const exchange = asText(payload['exchange'], '-')

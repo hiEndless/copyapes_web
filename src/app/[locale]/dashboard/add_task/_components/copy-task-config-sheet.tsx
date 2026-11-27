@@ -789,7 +789,10 @@ export function CopyTaskConfigSheet({
       : null
 
   const selectedApi = apiOptions.find(api => String(api.id) === formData.api_id)
-  const showEquityOption = [2, 7].includes(Number(traderPlatform)) && String(mappedRoleType) === '1'
+  const showEquityOption =
+    ([2, 6, 7, 11].includes(Number(traderPlatform)) && String(mappedRoleType) === '1') ||
+    (Number(traderPlatform) === 7 && String(mappedRoleType) === '3') ||
+    (Number(traderPlatform) === 10 && ['1', '2'].includes(String(mappedRoleType)))
   const equityPreviewSelected = formData.follow_type === '3'
   const tradeTriggerEnabled = !equityPreviewSelected && toggles.trade_trigger_visible
 
@@ -1131,6 +1134,7 @@ export function CopyTaskConfigSheet({
                           </TooltipTrigger>
                           <TooltipContent className='max-w-[240px]'>
                             <p>{t('followMode.equityTooltip')}</p>
+                            {Number(traderPlatform) === 10 && <p className='mt-1'>{t('followMode.hlqEquityScope')}</p>}
                           </TooltipContent>
                         </Tooltip>
                       </TooltipProvider>

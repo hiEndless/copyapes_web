@@ -907,7 +907,7 @@
           },
           {
             "title": "選對交易員類型",
-            "description": "OKX 分「合約帶單」和「個人概況」，幣安分「公開帶單」和「隱藏帶單」。類型和實際不符會導致取不到信號。"
+            "description": "OKX 分「合約帶單」和「個人概況」，幣安僅保留「隱藏帶單」。公開帶單已下線。類型和實際不符會導致取不到信號。"
           },
           {
             "title": "進入跟單配置",
@@ -2151,7 +2151,7 @@
         "title": "幣安交易所延遲提示：",
         "notice": "此延遲為交易所官方設定，非跟單工具所導致！",
         "publicLabel": "跟單公開實盤：",
-        "publicDesc": "受幣安自身風控影響，會有20s到3分鐘不等的隨機延遲，正式跟單請使用cookie跟單或無延遲跟單",
+        "publicDesc": "由於幣安政策影響，在沒有登陸幣安帳號的情況下，即使倉位公開，延遲也接近5分鐘，該模式已下線。請使用cookie跟單或者無延遲跟單模式進行跟單。不想維護cookie，可繼續選擇隱藏模式跟單。",
         "hiddenLabel": "跟單隱藏實盤：",
         "hiddenDesc": "開倉、加倉、減倉、平倉均有2分鐘延遲"
       }
@@ -2357,6 +2357,7 @@
       "equityPreview": "全倉跟單",
       "equityHelpLabel": "全倉跟單說明",
       "equityTooltip": "開倉、加倉時依你的帳戶與交易員帳戶的即時權益比例計算跟單量。交易員減倉時，本任務已跟隨的倉位按相同比例減倉。交易員平倉時，平掉本任務跟隨的倉位。",
+      "hlqEquityScope": "HLQ 全倉跟單支援標準帳戶的主合約市場。",
       "fixedRatio": "固定比例",
       "tooltip": "跟單比例 = 跟單投資額 / 對標交易員本金 × 倍數。跟單投資額只用於計算交易比例，不代表實際使用資金上限。"
     },
@@ -2760,6 +2761,21 @@
         "reduce": "減倉",
         "close": "平倉",
         "change": "變更"
+      },
+      "equityRead": {
+        "skipped": "開加倉已略過，無法確認帳戶權益。",
+        "leader": "交易員",
+        "follower": "跟單帳戶",
+        "detail": "{side}：{reason}，嘗試 {attempts} 次",
+        "reasons": {
+          "invalid_value": "權益無效",
+          "api_unavailable": "API 無法使用",
+          "exchange_error": "交易所回傳錯誤",
+          "network_error": "網路錯誤",
+          "binding_unavailable": "帳戶綁定無法使用",
+          "query_failed": "查詢失敗",
+          "stale_value": "權益已過期"
+        }
       },
       "results": {
         "skipped": "已略過",

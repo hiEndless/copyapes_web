@@ -905,7 +905,7 @@
           },
           {
             "title": "Pick the correct trader type",
-            "description": "OKX: contract lead vs personal overview; Binance: public vs hidden lead. Wrong type means no signals."
+            "description": "OKX: contract lead vs personal overview; Binance keeps hidden lead only. Public lead trading is discontinued. Wrong type means no signals."
           },
           {
             "title": "Open copy settings",
@@ -2149,7 +2149,7 @@
         "title": "Binance delay notice:",
         "notice": "This delay is set by the exchange itself, not caused by the copy trading tool!",
         "publicLabel": "Copy public live trading:",
-        "publicDesc": "Due to Binance risk controls, there may be a random delay of 20s to 3 minutes. For live copy trading, please use cookie copy or no-delay copy",
+        "publicDesc": "Due to Binance policy, without logging in to a Binance account the delay is close to 5 minutes even when positions are public. This mode has been discontinued. Please use cookie copy or no-delay copy. If you do not want to maintain cookies, you can continue with hidden-mode copy.",
         "hiddenLabel": "Copy hidden live trading:",
         "hiddenDesc": "2-minute delay on opening, adding, reducing, and closing"
       }
@@ -2355,6 +2355,7 @@
       "equityPreview": "Equity-based copy trading",
       "equityHelpLabel": "About equity-based copy trading",
       "equityTooltip": "Opening and adding use the ratio of your current account equity to the trader’s. When the trader reduces a position, this task reduces its own position by the same percentage. When the trader closes, this task closes its own position.",
+      "hlqEquityScope": "HLQ equity-based copy trading supports the main perpetual market in Standard mode.",
       "fixedRatio": "Fixed ratio",
       "tooltip": "Copy ratio = investment amount / benchmark principal × multiplier. The investment amount is only used to calculate the copy ratio, not the actual capital cap."
     },
@@ -2758,6 +2759,21 @@
         "reduce": "Reduce",
         "close": "Close",
         "change": "Change"
+      },
+      "equityRead": {
+        "skipped": "Open or add skipped because account equity could not be verified.",
+        "leader": "Trader",
+        "follower": "Follower",
+        "detail": "{side}: {reason} ({attempts} attempts)",
+        "reasons": {
+          "invalid_value": "invalid equity",
+          "api_unavailable": "API unavailable",
+          "exchange_error": "exchange error",
+          "network_error": "network error",
+          "binding_unavailable": "account binding unavailable",
+          "query_failed": "query failed",
+          "stale_value": "equity expired"
+        }
       },
       "results": {
         "skipped": "Skipped",

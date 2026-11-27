@@ -282,10 +282,7 @@ export default function ExchangeTaskPage() {
                           <SelectItem value='2'>{t('traderType.okx.personal')}</SelectItem>
                         </>
                       ) : (
-                        <>
-                          <SelectItem value='1'>{t('traderType.binance.public')}</SelectItem>
-                          <SelectItem value='2'>{t('traderType.binance.hidden')}</SelectItem>
-                        </>
+                        <SelectItem value='2'>{t('traderType.binance.hidden')}</SelectItem>
                       )}
                     </SelectContent>
                   </Select>
