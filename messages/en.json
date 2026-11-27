@@ -1220,6 +1220,7 @@
       "checklist4": "You can delete the key on the exchange anytime to stop copying."
     },
     "bind": {
+      "demoMode": "Demo trading API",
       "bitgetUta": {
         "account": "Bitget supports unified accounts only. Classic accounts are automatically upgraded when adding an API. After upgrading, re-enable unified account management permissions for the API."
       },

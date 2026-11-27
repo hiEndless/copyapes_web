@@ -1222,6 +1222,7 @@
       "checklist4": "可隨時在交易所刪除金鑰以立即停止跟單。"
     },
     "bind": {
+      "demoMode": "模擬盤 API",
       "bitgetUta": {
         "account": "Bitget僅支援統一帳戶模式，經典模式帳戶會在新增API時自動升級。升級完成後，請再次新增API的統一帳戶管理權限"
       },

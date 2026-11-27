@@ -121,6 +121,7 @@ export interface ApiFormData {
   exchange: string
   api_label: string
   is_read_only: boolean
+  is_demo?: boolean
   api_key: string
   api_secret: string
   api_passphrase: string
@@ -317,6 +318,7 @@ export function ApiBindFormStep({
             <label className='flex cursor-pointer items-center gap-2'>
               <Checkbox
                 checked={formData.is_read_only}
+                disabled={Boolean(formData.is_demo)}
                 onCheckedChange={() => onChange('is_read_only', true)}
               />
               <span className='text-[13px] font-medium'>{t('bind.fields.readOnly')}</span>
@@ -330,6 +332,13 @@ export function ApiBindFormStep({
             </label>
           </div>
         </div>
+
+        {['okx', 'gate'].includes(formData.exchange) && (
+          <label className='flex items-center gap-2 text-sm'>
+            <Checkbox checked={Boolean(formData.is_demo)} onCheckedChange={checked => onChange('is_demo', checked === true)} />
+            {t('bind.demoMode')}
+          </label>
+        )}
 
         {formData.exchange === 'bitget' && (
           <div className='border-l-2 border-amber-500 pl-3 text-[13px] leading-6 text-muted-foreground' role='note'>

@@ -790,14 +790,17 @@ export function CopyTaskConfigSheet({
       : null
 
   const selectedApi = apiOptions.find(api => String(api.id) === formData.api_id)
-  const previewApiId = Number(selectedApi?.platform ?? selectedApi?.exchange) === 2 ? formData.api_id : ''
+  const previewExchange = Number(selectedApi?.platform ?? selectedApi?.exchange)
+  const previewApiId = (Number(selectedApi?.flag) === 1 ? [1, 3].includes(previewExchange) : previewExchange === 2)
+    ? formData.api_id
+    : ''
   const previewScope = `${previewApiId}:${traderPlatform}:${mappedRoleType}`
   const access = useDashboardAccess()
   const [verifiedPreview, setVerifiedPreview] = useState<{ scope: string; access: typeof access } | null>(null)
   useEffect(() => {
     setVerifiedPreview(null)
     if (
-      !isOpen || access.status !== 'ready' || process.env.NEXT_PUBLIC_EQUITY_FOLLOW_PREVIEW !== '1' ||
+      !isOpen || access.status !== 'ready' ||
       !previewApiId || ![2, 7].includes(Number(traderPlatform)) || String(mappedRoleType) !== '1'
     ) return
     let active = true

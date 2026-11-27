@@ -1222,6 +1222,7 @@
       "checklist4": "可随时在交易所删除密钥以立即停止跟单。"
     },
     "bind": {
+      "demoMode": "模拟盘 API",
       "bitgetUta": {
         "account": "Bitget仅支持统一账户模式，经典模式账户会在添加API时自动升级。升级完成后，请再次添加API的统一账户管理权限"
       },
