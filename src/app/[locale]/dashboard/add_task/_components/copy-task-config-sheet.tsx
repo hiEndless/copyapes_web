@@ -790,8 +790,8 @@ export function CopyTaskConfigSheet({
 
   const selectedApi = apiOptions.find(api => String(api.id) === formData.api_id)
   const showEquityOption =
-    ([1, 2, 6, 7, 8, 11].includes(Number(traderPlatform)) && String(mappedRoleType) === '1') ||
-    ([1, 3, 8].includes(Number(traderPlatform)) && String(mappedRoleType) === '2') ||
+    ([1, 2, 3, 6, 7, 8, 11].includes(Number(traderPlatform)) && String(mappedRoleType) === '1') ||
+    ([1, 2, 3, 8].includes(Number(traderPlatform)) && String(mappedRoleType) === '2') ||
     (Number(traderPlatform) === 7 && ['2', '3'].includes(String(mappedRoleType))) ||
     (Number(traderPlatform) === 10 && ['1', '2'].includes(String(mappedRoleType)))
   const equityPreviewSelected = formData.follow_type === '3'
