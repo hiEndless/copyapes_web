@@ -26,7 +26,7 @@ import { TOUR_IDS } from '@/features/tour/registry'
 import { useTour } from '@/features/tour/tour-provider'
 
 import { CopyTradeProtocolDialog } from './copy-trade-protocol-dialog'
-import { buildFollowRatioPreview } from '@/lib/follow-ratio'
+import { buildFixedNotionalPreview, buildFollowRatioPreview, isFixedNotionalFollow } from '@/lib/follow-ratio'
 
 function splitCookieModeUniqueName(uniqueName: string): { leaderId: string; cookieId: string | null } {
   const raw = String(uniqueName || '').trim()
@@ -132,6 +132,8 @@ function buildConfigSummary(params: {
     follow_type: string
     benchMark: string
     investment: string
+    fixed_order_notional: string
+    max_position_notional: string
     lever_set: number
     leverage: string
     margin_mode_set: number
@@ -192,16 +194,12 @@ function buildConfigSummary(params: {
     items.push({ key: 'taskLabel', label: t('summary.labels.taskLabel'), value: formData.label.trim(), tab: 'basic' })
   }
 
-  if (formData.follow_type === '2' || formData.follow_type === '3') {
-    items.push({
-      key: 'followMode',
-      label: t('summary.labels.followMode'),
-      value: t(formData.follow_type === '3' ? 'followMode.equityPreview' : 'summary.values.fixedRatio'),
-      tab: 'basic'
-    })
-  }
+  let followModeLabel = t('summary.values.fixedRatio')
+  if (formData.follow_type === '3') followModeLabel = t('followMode.equityPreview')
+  if (formData.follow_type === '1') followModeLabel = t('followMode.fixedNotional')
+  items.push({ key: 'followMode', label: t('summary.labels.followMode'), value: followModeLabel, tab: 'basic' })
 
-  if (formData.follow_type !== '3')
+  if (formData.follow_type === '2')
     items.push(
       {
         key: 'benchMark',
@@ -227,6 +225,15 @@ function buildConfigSummary(params: {
         tab: 'basic'
       }
     )
+
+  if (formData.follow_type === '1') {
+    for (const [key, label] of [
+      ['fixed_order_notional', 'followMode.fixedOrderAmount'],
+      ['max_position_notional', 'followMode.maxPositionAmount']
+    ] as const) {
+      items.push({ key, label: t(label), value: formData[key] ? t('summary.values.usdt', { value: formData[key] }) : dash, tab: 'basic' })
+    }
+  }
 
   items.push(
     {
@@ -288,7 +295,7 @@ function buildConfigSummary(params: {
     items.push({ key: 'fastMode', label: t('summary.labels.fastMode'), value: t('summary.values.enabled'), tab: 'advanced' })
   }
 
-  if (formData.follow_type !== '3' && toggles.trade_trigger_visible) {
+  if (formData.follow_type === '2' && toggles.trade_trigger_visible) {
     items.push({
       key: 'tradeTrigger',
       label: t('summary.labels.tradeTrigger'),
@@ -356,6 +363,8 @@ function buildConfigSummaryBrief(items: ConfigSummaryItem[], t: ReturnType<typeo
   const riskCount = items.filter(item => item.tone === 'risk' || item.tone === 'warning').length
   const riskText = riskCount > 0 ? t('summary.riskCount', { count: riskCount }) : t('summary.noRisk')
 
+  const mode = items.find(item => item.key === 'followMode')?.value
+  if (mode === t('followMode.fixedNotional')) return t('followMode.fixedBrief', { amount: items.find(item => item.key === 'fixed_order_notional')?.value || t('summary.values.dash'), lever: leverShort, risk: riskText })
   return t('summary.brief', { ratio, lever: leverShort, risk: riskText })
 }
 
@@ -577,6 +586,8 @@ export function CopyTaskConfigSheet({
     follow_type: '2', // 固定比例
     benchMark: '',
     investment: '',
+    fixed_order_notional: '',
+    max_position_notional: '',
     lever_set: hideFollowLeverage ? 2 : 1,
     leverage: '',
     margin_mode_set: 0,
@@ -692,13 +703,17 @@ export function CopyTaskConfigSheet({
   // Effect to reset/init form when traderId changes
   useEffect(() => {
     if (isOpen && traderId) {
+      const fixedClone = initialTaskData != null && isFixedNotionalFollow(initialTaskData)
+      const equityClone = String(initialTaskData?.follow_type) === '3'
       if (initialTaskData) {
         // 当传入了初始任务数据（复制任务）时，回填各项参数
         setFormData(prev => ({
           ...prev,
           api_id: initialTaskData.api_id ? String(initialTaskData.api_id) : prev.api_id,
           label: initialTaskData.label ? String(initialTaskData.label) : '',
-          follow_type: String(initialTaskData.follow_type || '2'),
+          follow_type: fixedClone ? '1' : equityClone ? '3' : '2',
+          fixed_order_notional: fixedClone ? String(initialTaskData.fixed_order_notional) : '',
+          max_position_notional: fixedClone ? String(initialTaskData.max_position_notional) : '',
           benchMark: initialTaskData.benchMark ? String(initialTaskData.benchMark) : initialBenchMark ? String(initialBenchMark) : prev.benchMark,
           investment: initialTaskData.investment ? String(initialTaskData.investment) : prev.investment,
           lever_set: initialTaskData.lever_set || (hideFollowLeverage ? 2 : 1),
@@ -737,6 +752,9 @@ export function CopyTaskConfigSheet({
           ...prev,
           lever_set: hideFollowLeverage ? 2 : 1,
           label: '',
+          follow_type: '2',
+          fixed_order_notional: '',
+          max_position_notional: '',
           benchMark: initialBenchMark ? String(initialBenchMark) : prev.benchMark,
           first_open_type: disableIntervalOpen && prev.first_open_type === 2 ? 1 : prev.first_open_type
         }))
@@ -763,8 +781,7 @@ export function CopyTaskConfigSheet({
         })
       }
 
-      // 如果没有传入初始本金，且也不是复制任务或者复制任务没有金额，则尝试自动获取交易员本金
-      if (!initialBenchMark && (!initialTaskData || !initialTaskData.benchMark)) {
+      if (!fixedClone && !equityClone && !initialBenchMark && !initialTaskData?.benchMark) {
         fetchBenchMark(true)
       }
     }
@@ -795,7 +812,17 @@ export function CopyTaskConfigSheet({
     (Number(traderPlatform) === 7 && ['2', '3'].includes(String(mappedRoleType))) ||
     (Number(traderPlatform) === 10 && ['1', '2'].includes(String(mappedRoleType)))
   const equityPreviewSelected = formData.follow_type === '3'
-  const tradeTriggerEnabled = !equityPreviewSelected && toggles.trade_trigger_visible
+  const fixedNotionalSelected = formData.follow_type === '1'
+  const ratioSelected = formData.follow_type === '2'
+  const fixedPreview = buildFixedNotionalPreview(formData.fixed_order_notional, formData.max_position_notional)
+  const tradeTriggerEnabled = ratioSelected && toggles.trade_trigger_visible
+
+  const selectFollowMode = (mode: '1' | '2' | '3') => {
+    updateForm('follow_type', mode)
+    if (mode !== '2') {
+      setToggles(prev => ({ ...prev, trade_trigger_visible: false, tp_trigger_px: '0', sl_trigger_px: '0' }))
+    }
+  }
 
   const selectedApiName =
     selectedApi?.api_name ||
@@ -821,6 +848,11 @@ export function CopyTaskConfigSheet({
   }
 
   const handleSubmit = async () => {
+    if (fixedNotionalSelected && (!showEquityOption || !fixedPreview)) {
+      toast.error(t('followMode.invalidFixedAmounts'))
+      return
+    }
+
     if (!agreedToProtocol) {
       toast.error(t('toast.agreeProtocolFirst'))
       return
@@ -851,7 +883,7 @@ export function CopyTaskConfigSheet({
         label: formData.label || '',
         api: formData.api_id,
         follow_type: formData.follow_type,
-        multiple: toggles.multiple_visible ? toggles.multiple : '1',
+        multiple: !fixedNotionalSelected && toggles.multiple_visible ? toggles.multiple : '1',
         sums: '0',
         ratio: '0',
         lever_set: String(formData.lever_set),
@@ -867,7 +899,11 @@ export function CopyTaskConfigSheet({
         role_type: mappedRoleType,
         reduce_ratio: '0',
         fast_mode: toggles.fast_mode_visible ? '1' : '0',
-        ...(!equityPreviewSelected && { benchMark: formData.benchMark, investment: formData.investment }),
+        ...(ratioSelected && { benchMark: formData.benchMark, investment: formData.investment }),
+        ...(fixedNotionalSelected && {
+          fixed_order_notional: formData.fixed_order_notional,
+          max_position_notional: formData.max_position_notional
+        }),
         trade_trigger_mode: tradeTriggerEnabled ? '1' : '0',
         sl_trigger_px: tradeTriggerEnabled ? toggles.sl_trigger_px : '0',
         tp_trigger_px: tradeTriggerEnabled ? toggles.tp_trigger_px : '0',
@@ -883,7 +919,6 @@ export function CopyTaskConfigSheet({
         black_list: toggles.black_list_visible ? toggles.black_list : []
       }
 
-      console.log('Submitting Task Config:', payload)
       const res = await addTask(payload)
 
       if (res.code === 0) {
@@ -1093,12 +1128,12 @@ export function CopyTaskConfigSheet({
               {/* 跟单模式 */}
               <div className='space-y-2' {...tourAnchor(TOUR_ANCHORS.taskFollowMode)}>
                 <label className='mb-2 block text-sm font-medium'>{t('followMode.label')}</label>
-                <div className='flex items-center gap-4'>
+                <div className='flex flex-wrap items-center gap-4'>
                   <label className='flex cursor-pointer items-center gap-2'>
                     <Checkbox
                       checked={formData.follow_type === '2'}
                       onCheckedChange={checked => {
-                        if (checked) updateForm('follow_type', '2')
+                        if (checked) selectFollowMode('2')
                       }}
                     />
                     <div className='flex items-center gap-1'>
@@ -1118,10 +1153,28 @@ export function CopyTaskConfigSheet({
                   {showEquityOption && (
                     <div className='flex items-center gap-1'>
                       <label className='flex cursor-pointer items-center gap-2'>
+                        <Checkbox checked={fixedNotionalSelected} onCheckedChange={checked => checked && selectFollowMode('1')} />
+                        <span className='text-sm'>{t('followMode.fixedNotional')}</span>
+                      </label>
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <button type='button' aria-label={t('followMode.fixedHelp')}>
+                              <CircleHelp aria-hidden='true' className='text-muted-foreground h-4 w-4' />
+                            </button>
+                          </TooltipTrigger>
+                          <TooltipContent className='max-w-[240px]'><p>{t('followMode.fixedTooltip')}</p></TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </div>
+                  )}
+                  {showEquityOption && (
+                    <div className='flex items-center gap-1'>
+                      <label className='flex cursor-pointer items-center gap-2'>
                         <Checkbox
                           checked={equityPreviewSelected}
                           onCheckedChange={checked => {
-                            if (checked) updateForm('follow_type', '3')
+                            if (checked) selectFollowMode('3')
                           }}
                         />
                         <span className='text-sm'>{t('followMode.equityPreview')}</span>
@@ -1184,7 +1237,26 @@ export function CopyTaskConfigSheet({
               )}
 
               {/* 本金与投资额 */}
-              {!equityPreviewSelected && (
+              {fixedNotionalSelected && (
+                <div className='space-y-3'>
+                  {([
+                    ['fixed_order_notional', 'followMode.fixedOrderAmount'],
+                    ['max_position_notional', 'followMode.maxPositionAmount']
+                  ] as const).map(([key, label]) => (
+                    <div key={key} className='space-y-2'>
+                      <label htmlFor={key} className='block text-sm font-medium'>{t(label)}</label>
+                      <Input id={key} inputMode='decimal' value={formData[key]} onChange={e => updateForm(key, e.target.value)} />
+                    </div>
+                  ))}
+                  {fixedPreview ? (
+                    <p className='text-muted-foreground text-sm' aria-live='polite'>{t('followMode.fixedEstimate', fixedPreview)}</p>
+                  ) : formData.fixed_order_notional && formData.max_position_notional ? (
+                    <p className='text-destructive text-sm' aria-live='polite'>{t('followMode.invalidFixedAmounts')}</p>
+                  ) : null}
+                </div>
+              )}
+
+              {ratioSelected && (
                 <div className='space-y-4'>
                   <div className='space-y-2' {...tourAnchor(TOUR_ANCHORS.taskBenchmark)}>
                     <label className='mb-2 block text-sm font-medium'>{t('benchMark.label')}</label>
@@ -1443,14 +1515,14 @@ export function CopyTaskConfigSheet({
                   <div className='text-sm font-medium'>{t('advanced.tradeTrigger.title')}</div>
                   <Switch
                     checked={tradeTriggerEnabled}
-                    disabled={equityPreviewSelected}
-                    aria-describedby={equityPreviewSelected ? 'equity-trade-trigger-hint' : undefined}
+                    disabled={!ratioSelected}
+                    aria-describedby={!ratioSelected ? 'equity-trade-trigger-hint' : undefined}
                     onCheckedChange={(v: boolean) => updateToggle('trade_trigger_visible', v)}
                   />
                 </div>
-                {equityPreviewSelected && (
+                {!ratioSelected && (
                   <p id='equity-trade-trigger-hint' className='text-muted-foreground mt-2 text-xs'>
-                    {t('advanced.tradeTrigger.equityUnavailable')}
+                    {t(fixedNotionalSelected ? 'followMode.fixedTpslUnavailable' : 'advanced.tradeTrigger.equityUnavailable')}
                   </p>
                 )}
                 {tradeTriggerEnabled && (
@@ -1650,7 +1722,8 @@ export function CopyTaskConfigSheet({
                 isLoading ||
                 !agreedToProtocol ||
                 !formData.api_id ||
-                (!equityPreviewSelected && !formData.investment) ||
+                (ratioSelected && !formData.investment) ||
+                (fixedNotionalSelected && (!showEquityOption || !fixedPreview)) ||
                 (formData.lever_set === 2 && !formData.leverage)
               }
             >

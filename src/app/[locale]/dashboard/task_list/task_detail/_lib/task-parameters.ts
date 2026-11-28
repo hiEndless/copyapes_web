@@ -1,4 +1,5 @@
 import type { TaskParameterItem } from './types'
+import { buildFixedNotionalPreview, isFixedNotionalFollow } from '@/lib/follow-ratio'
 import { formatTaskCreatedTime } from '@/lib/task-time'
 
 export type TaskDetailTranslate = (
@@ -85,6 +86,9 @@ export function buildTaskParameterList(
 ): TaskParameterItem[] {
   const list: TaskParameterItem[] = []
   const isEquityFollow = String(task.follow_type) === '3'
+  const fixedPreview = isFixedNotionalFollow(task)
+    ? buildFixedNotionalPreview(task.fixed_order_notional, task.max_position_notional)
+    : null
 
   list.push({ label: t('params.labels.platform'), value: getPlatformName(task.trader_platform as number, t) })
   list.push({
@@ -103,14 +107,18 @@ export function buildTaskParameterList(
   })
   list.push({
     label: t('params.labels.followMode'),
-    value: t(isEquityFollow ? 'params.values.equityFollow' : 'params.values.fixedRatio')
+    value: t(fixedPreview ? 'params.values.fixedNotional' : isEquityFollow ? 'params.values.equityFollow' : 'params.values.fixedRatio')
   })
 
-  if (!isDefaultMultiple(task.multiple)) {
+  if (!fixedPreview && !isDefaultMultiple(task.multiple)) {
     list.push({ label: t('params.labels.multiple'), value: task.multiple as string | number })
   }
 
-  if (!isEquityFollow) {
+  if (fixedPreview) {
+    list.push({ label: t('params.labels.fixedOrderAmount'), value: String(task.fixed_order_notional) })
+    list.push({ label: t('params.labels.maxPositionAmount'), value: String(task.max_position_notional) })
+    list.push({ label: t('params.labels.fixedEstimate'), value: t('params.values.fixedEstimate', fixedPreview) })
+  } else if (!isEquityFollow) {
     list.push({ label: t('params.labels.investment'), value: task.investment as string | number })
     list.push({ label: t('params.labels.benchMark'), value: task.benchMark as string | number })
   }
@@ -131,7 +139,7 @@ export function buildTaskParameterList(
     value: getFirstOrderSetLabel(task.first_order_set as number | string | undefined, t)
   })
 
-  if (!isEquityFollow && String(task.trade_trigger_mode) === '1') {
+  if (!fixedPreview && !isEquityFollow && String(task.trade_trigger_mode) === '1') {
     list.push({
       label: t('params.labels.tp'),
       value:

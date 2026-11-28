@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl'
 
 import { useDashboardRouter as useRouter } from '@/hooks/use-dashboard-router'
 
+import { isFixedNotionalFollow } from '@/lib/follow-ratio'
 import { Button } from '@/components/ui/button'
 
 import { TaskParametersCard } from '../_components/task-parameters-card'
@@ -56,7 +57,7 @@ export default function TaskDetailPage({ params }: { params: { id?: string; loca
           taskId={taskId}
           locale={locale}
           task={task}
-          canCalibrate={String(task?.status) === '1' && String(task?.follow_type) === '3'}
+          canCalibrate={Boolean(task && String(task.status) === '1' && (String(task.follow_type) === '3' || isFixedNotionalFollow(task)))}
           showSimulatedWarning={showSimulatedPositionWarning}
         />
       ) : null}

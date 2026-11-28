@@ -76,3 +76,31 @@ export function buildFollowRatioFromTask(task: Record<string, unknown> | null | 
     '开仓比例'
   )
 }
+
+const FIXED_NOTIONAL_PATTERN = /^(0|[1-9][0-9]{0,9})(?:\.[0-9]{1,8})?$/
+const NOTIONAL_SCALE = BigInt(100_000_000)
+
+function fixedNotionalUnits(value: unknown): bigint | null {
+  if (typeof value !== 'string' || /\s/.test(value) || !FIXED_NOTIONAL_PATTERN.test(value)) return null
+  const [whole, fraction = ''] = value.split('.')
+  return BigInt(whole) * NOTIONAL_SCALE + BigInt(fraction.padEnd(8, '0'))
+}
+
+export function buildFixedNotionalPreview(singleAmount: unknown, maxAmount: unknown) {
+  const single = fixedNotionalUnits(singleAmount)
+  const maximum = fixedNotionalUnits(maxAmount)
+  if (single === null || maximum === null || single <= BigInt(0) || maximum < single) return null
+
+  const remainder = maximum % single
+  const fraction = (remainder % NOTIONAL_SCALE).toString().padStart(8, '0').replace(/0+$/, '')
+  return {
+    count: (maximum / single).toString(),
+    remainder: (remainder / NOTIONAL_SCALE).toString() + (fraction ? '.' + fraction : '')
+  }
+}
+
+export function isFixedNotionalFollow(task: Record<string, unknown>) {
+  return String(task.follow_type) === '1' && buildFixedNotionalPreview(
+    task.fixed_order_notional, task.max_position_notional
+  ) !== null
+}
