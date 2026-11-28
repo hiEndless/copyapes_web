@@ -36,7 +36,6 @@ const getPlatformMap = (t: TranslateFn): Record<number, { name: string; logo: st
   6: { name: t('platforms.api'), logo: '/exchanges/okx.png' },
   7: { name: 'Binance Cookie', logo: '/exchanges/binance.png' },
   8: { name: 'OKX Cookie', logo: '/exchanges/okx.png' },
-  9: { name: t('platforms.9'), logo: '/exchanges/default.png' },
   10: { name: 'Hyperliquid', logo: '/exchanges/hlq_logo.png' },
   11: { name: t('platforms.api'), logo: '/exchanges/gate.png' },
   99: { name: 'Fomo', logo: '/exchanges/fomo.png' }

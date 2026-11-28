@@ -1726,7 +1726,6 @@
     "platforms": {
       "3": "BiCoin",
       "4": "人気",
-      "9": "NOF1 / AIモデル",
       "99": "Fomo",
       "11": "API-to-API コピー",
       "api": "API-to-API コピー"
@@ -1920,7 +1919,6 @@
     "platforms": {
       "3": "BiCoin",
       "4": "人気",
-      "9": "NOF1 / AIモデル",
       "unknown": "不明",
       "99": "Fomo",
       "11": "API-to-API コピー",
@@ -2676,7 +2674,6 @@
         "6": "OKX API",
         "7": "Binance",
         "8": "OKX",
-        "9": "NOF1",
         "10": "HyperLiquid",
         "unknown": "不明",
         "99": "Fomo",

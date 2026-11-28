@@ -487,7 +487,7 @@ export interface CopyTaskConfigSheetProps {
   traderId: string | null
   traderName?: string
   platform: 'binance' | 'okx' | 'cookie' | 'exchange' | 'hyper' | 'hot' | string
-  traderPlatform?: number | string // 交易员平台 ID (1: OKX, 2: Binance, 3: 币coin, 4: 热门, 5: Cookie, 6: API, 7: 币安带单, 8: OKX带单, 9: Hyperliquid, 10: Bitget, 99: Fomo)
+  traderPlatform?: number | string // 交易员平台 ID (1: OKX, 2: Binance, 3: 币coin, 4: 热门, 5: Cookie, 6: API, 7: 币安带单, 8: OKX带单, 10: Hyperliquid, 11: Gate API, 99: Fomo)
   roleType?: string // 交易员实盘类型，由上一级页面传入
   cookieId?: string
   initialBenchMark?: string | number // 初始本金，如已有则优先使用该值

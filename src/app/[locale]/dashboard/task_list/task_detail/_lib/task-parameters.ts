@@ -7,7 +7,7 @@ export type TaskDetailTranslate = (
 ) => string
 
 export function getPlatformName(val: number, t: TaskDetailTranslate) {
-  const known = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 99])
+  const known = new Set([1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 99])
   if (known.has(val)) {
     return t(`params.platforms.${val}`)
   }

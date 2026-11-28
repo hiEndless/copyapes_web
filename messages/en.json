@@ -1726,7 +1726,6 @@
     "platforms": {
       "3": "BiCoin",
       "4": "Hot",
-      "9": "NOF1 / AI Model",
       "99": "Fomo",
       "11": "API-to-API Copy",
       "api": "API-to-API Copy"
@@ -1920,7 +1919,6 @@
     "platforms": {
       "3": "BiCoin",
       "4": "Hot",
-      "9": "NOF1 / AI Model",
       "unknown": "Unknown",
       "99": "Fomo",
       "11": "API-to-API Copy",
@@ -2676,7 +2674,6 @@
         "6": "OKX API",
         "7": "Binance",
         "8": "OKX",
-        "9": "NOF1",
         "10": "HyperLiquid",
         "unknown": "Unknown",
         "99": "Fomo",
