@@ -114,6 +114,9 @@ function normalizeCoinSymbolList(values: unknown): string[] {
   return normalized
 }
 
+const POSITION_NOTICE_CLASS_NAME =
+  'rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800 dark:border-amber-800/50 dark:bg-amber-950/30 dark:text-amber-200'
+
 type ConfigSummaryItem = {
   key: string
   label: string
@@ -1195,6 +1198,11 @@ export function CopyTaskConfigSheet({
                     </div>
                   )}
                 </div>
+                {showEquityOption && (fixedNotionalSelected || equityPreviewSelected) && (
+                  <p role='status' className={POSITION_NOTICE_CLASS_NAME}>
+                    {t('followMode.positionLedgerNotice')}
+                  </p>
+                )}
               </div>
 
               {/* 倍投模式 */}
@@ -1271,7 +1279,7 @@ export function CopyTaskConfigSheet({
                       </Button>
                     </div>
                     {initialTaskData && (
-                      <div className='rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800 dark:border-amber-800/50 dark:bg-amber-950/30 dark:text-amber-200'>
+                      <div className={POSITION_NOTICE_CLASS_NAME}>
                         {t('benchMark.keepHint')}
                       </div>
                     )}
