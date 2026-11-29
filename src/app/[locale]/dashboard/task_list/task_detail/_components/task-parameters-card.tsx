@@ -26,33 +26,38 @@ type TaskParametersCardProps = {
 
 export function TaskParametersCard({ parameterList, isRunning, onTerminate }: TaskParametersCardProps) {
   const t = useTranslations('DashboardTaskDetail')
+  const pairClass = 'dark:bg-background min-w-0 grid-cols-[minmax(0,2fr)_minmax(0,3fr)] bg-white'
+  const labelClass = 'bg-muted/50 text-muted-foreground flex min-w-0 items-center border-r px-3 py-4 text-xs'
 
   return (
     <Card className='overflow-hidden border py-0! shadow-sm'>
-      <div className='bg-border grid grid-cols-1 gap-[1px] md:grid-cols-4'>
+      <div className='bg-border grid grid-cols-1 gap-px sm:grid-cols-2 2xl:grid-cols-4'>
         {parameterList.map((item, index) => (
-          <div key={index} className='dark:bg-background flex items-stretch bg-white'>
-            <div className='bg-muted/50 flex w-24 shrink-0 items-center border-r p-4'>
-              <span className='text-muted-foreground text-xs'>{item.label}</span>
+          <div key={index} className={`grid ${pairClass}`}>
+            <div className={labelClass}>
+              <span className='wrap-anywhere'>{item.label}</span>
             </div>
-            <div className='flex flex-1 items-center p-4'>
-              <span className='truncate text-xs font-medium'>{item.value}</span>
+            <div className='flex min-w-0 items-center px-3 py-4 text-xs font-medium'>
+              <span className='min-w-0 wrap-anywhere'>{item.value}</span>
             </div>
           </div>
         ))}
 
         {Array.from({ length: (4 - (parameterList.length % 4)) % 4 }).map((_, index) => (
-          <div key={`empty-${index}`} className='dark:bg-background flex items-stretch bg-white'>
-            <div className='bg-muted/50 flex w-24 shrink-0 items-center border-r p-4'></div>
-            <div className='flex flex-1 items-center p-4'></div>
+          <div
+            key={`empty-${index}`}
+            aria-hidden='true'
+            className={`${pairClass} hidden ${index === 0 && parameterList.length % 2 === 1 ? 'sm:grid' : '2xl:grid'}`}
+          >
+            <div className={labelClass} />
           </div>
         ))}
 
-        <div className='dark:bg-background flex items-stretch bg-white md:col-span-4'>
+        <div className='dark:bg-background col-span-full flex min-w-0 items-stretch bg-white'>
           <div className='bg-muted/50 flex w-24 shrink-0 items-center border-r p-4'>
             <span className='text-muted-foreground text-xs'>{t('params.labels.status')}</span>
           </div>
-          <div className='flex flex-1 items-center gap-4 p-4'>
+          <div className='flex flex-1 flex-wrap items-center gap-4 p-4'>
             <div className='flex items-center gap-1.5'>
               {isRunning ? (
                 <span className='relative flex h-2.5 w-2.5'>

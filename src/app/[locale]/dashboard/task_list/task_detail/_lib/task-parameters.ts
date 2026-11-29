@@ -115,9 +115,15 @@ export function buildTaskParameterList(
   }
 
   if (fixedPreview) {
-    list.push({ label: t('params.labels.fixedOrderAmount'), value: String(task.fixed_order_notional) })
-    list.push({ label: t('params.labels.maxPositionAmount'), value: String(task.max_position_notional) })
-    list.push({ label: t('params.labels.fixedEstimate'), value: t('params.values.fixedEstimate', fixedPreview) })
+    const formatAmount = (value: unknown) => String(value).replace(/(\.\d*?[1-9])0+$|\.0+$/, '$1')
+    list.push({ label: t('params.labels.fixedOrderAmount'), value: formatAmount(task.fixed_order_notional) })
+    list.push({ label: t('params.labels.maxPositionAmount'), value: formatAmount(task.max_position_notional) })
+    list.push({
+      label: t('params.labels.fixedEstimate'),
+      value: fixedPreview.remainder === '0'
+        ? t('params.values.fixedEstimateNoRemainder', { count: fixedPreview.count })
+        : t('params.values.fixedEstimate', fixedPreview)
+    })
   } else if (!isEquityFollow) {
     list.push({ label: t('params.labels.investment'), value: task.investment as string | number })
     list.push({ label: t('params.labels.benchMark'), value: task.benchMark as string | number })

@@ -40,6 +40,12 @@ const EVENT_CODE_TERMINATION_REASON_KEY: Record<string, string> = {
 
 const TASK_POSITION_UNATTRIBUTED = 'task_position_unattributed'
 const EQUITY_READ_FAILED = 'equity_read_failed'
+const FIXED_NOTIONAL_SKIP_REASONS = new Set([
+  'fixed_notional_cooldown',
+  'fixed_notional_limit_reached',
+  'fixed_notional_order_amount_below_minimum',
+  'fixed_notional_remaining_below_minimum'
+])
 const EQUITY_READ_REASONS = new Set([
   'invalid_value', 'api_unavailable', 'exchange_error', 'network_error',
   'binding_unavailable', 'query_failed', 'stale_value'
@@ -48,6 +54,7 @@ const EQUITY_READ_REASONS = new Set([
 const KNOWN_REASON_KEYS = new Set([
   'target_volume_rounded_to_zero',
   TASK_POSITION_UNATTRIBUTED,
+  ...FIXED_NOTIONAL_SKIP_REASONS,
   'leader_positions_hidden_or_closed',
   'cookie_auth_expired',
   'token_expired_auto_close',
@@ -137,6 +144,7 @@ export function createTaskLogFormatters(t: TranslateFn) {
   const localizeReason = (reasonRaw: string) => {
     const key = String(reasonRaw || '').trim()
     if (!key) return '-'
+    if (key === 'fixed_notional_below_minimum') return t('logs.reasons.target_volume_rounded_to_zero')
     if (KNOWN_REASON_KEYS.has(key)) {
       return t(`logs.reasons.${key}`)
     }
@@ -353,7 +361,7 @@ export function createTaskLogFormatters(t: TranslateFn) {
   const isTradeFailedLog = (item: TaskLogItem) => {
     const payload = (item.log_payload || {}) as Record<string, unknown>
     const eventCode = asText(item?.event_code, asText(payload['event_code'], ''))
-    const failedCodes = new Set(['target_volume_rounded_to_zero', 'task_command_publish_failed'])
+    const failedCodes = new Set(['target_volume_rounded_to_zero', 'fixed_notional_below_minimum', 'task_command_publish_failed'])
     const color = String(item?.color || '').toUpperCase()
     return failedCodes.has(eventCode) || color === 'WARNING' || color === 'DANGER'
   }
@@ -371,7 +379,7 @@ export function createTaskLogFormatters(t: TranslateFn) {
     return {
       instId: asText(payload['inst_id'], asText(item?.inst_id, '-')),
       side: asText(payload['pos_side'], asText(item?.pos_side, '')).toUpperCase(),
-      resultTag: [TASK_POSITION_UNATTRIBUTED, EQUITY_READ_FAILED].includes(eventCode)
+      resultTag: [TASK_POSITION_UNATTRIBUTED, EQUITY_READ_FAILED].includes(eventCode) || FIXED_NOTIONAL_SKIP_REASONS.has(eventCode)
         ? 'skipped' : isTradeFailedLog(item) ? 'failed' : 'success'
     }
   }
@@ -414,9 +422,15 @@ export function createTaskLogFormatters(t: TranslateFn) {
 
     const exchange = asText(payload['exchange'], '-')
     const volume = asNumberText(payload['delta_pos'], asNumberText(payload['trader_position_size'], '-'))
+    if (FIXED_NOTIONAL_SKIP_REASONS.has(eventCode)) {
+      return t('logs.desc.tradeSkipped', { exchange, volume, reason: localizeReason(eventCode) })
+    }
     const leverageWarningLine = formatLeverageWarningLine(payload)
     if (isTradeFailedLog(item)) {
-      const rawReason = asText(payload['reason'], asText(item?.reason, asText(item?.description, '-')))
+      const fallback = ['target_volume_rounded_to_zero', 'fixed_notional_below_minimum'].includes(eventCode)
+        ? eventCode
+        : asText(item?.description, '-')
+      const rawReason = asText(payload['reason'], asText(item?.reason, fallback))
       const reason = localizeReason(rawReason)
       return (
         t('logs.desc.tradeFailedFull', { exchange, volume, reason }) + leverageWarningLine
