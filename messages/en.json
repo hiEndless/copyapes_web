@@ -2316,7 +2316,7 @@
     "delayTips": {
       "binance": {
         "title": "Binance delay notice:",
-        "desc": "Due to Binance risk controls, the trader lead project homepage may have a delay of 3 to 8 seconds. For zero delay, please use no-delay copy mode. Smart Money is temporarily unaffected."
+        "desc": "Due to Binance risk controls, the trader lead homepage may have a delay of about 1 minute. For zero delay, please use no-delay copy mode. Smart Money is temporarily unaffected."
       }
     }
   },
