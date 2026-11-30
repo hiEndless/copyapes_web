@@ -726,7 +726,7 @@ export function CopyTaskConfigSheet({
           first_open_type: disableIntervalOpen ? 1 : initialTaskData.first_open_type || 1,
           uplRatio: initialTaskData.uplRatio ? String(initialTaskData.uplRatio) : prev.uplRatio,
           first_order_set:
-            isBitgetHome || (isFomoFollow && Number(initialTaskData.first_order_set) === 3)
+            isFomoFollow && Number(initialTaskData.first_order_set) === 3
               ? 1
               : initialTaskData.first_order_set || 1
         }))
@@ -790,7 +790,7 @@ export function CopyTaskConfigSheet({
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, traderId, platform, hideFollowLeverage, disableIntervalOpen, initialBenchMark, initialTaskData, isBitgetHome])
+  }, [isOpen, traderId, platform, hideFollowLeverage, disableIntervalOpen, initialBenchMark, initialTaskData])
 
   const followRatioPreview =
     formData.follow_type === '2'
@@ -896,7 +896,7 @@ export function CopyTaskConfigSheet({
         first_open_type: disableIntervalOpen ? '1' : String(formData.first_open_type),
         uplRatio: formData.uplRatio,
         first_order_set:
-          isBitgetHome || (isFomoFollow && Number(formData.first_order_set) === 3)
+          isFomoFollow && Number(formData.first_order_set) === 3
             ? '1'
             : String(formData.first_order_set),
         posSide_set: toggles.posSide_set_visible ? '2' : '1',
@@ -997,7 +997,8 @@ export function CopyTaskConfigSheet({
   const isCookieFollow = normalizedPlatform === 'cookie' || normalizedTraderPlatform === '7' || normalizedTraderPlatform === '8'
   const isRoleTypeTwo = normalizedRoleType === '2'
 
-  const allCopyApi = !isBitgetHome && !isApiFollow && !isHotFollow && (
+  const allCopyApi = !isApiFollow && !isHotFollow && (
+    isBitgetHome ||
     isHyperliquidFollow ||
     isOkxFollow ||
     isCookieFollow ||
