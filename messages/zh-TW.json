@@ -1424,6 +1424,7 @@
       "binance": "Binance (幣安)",
       "okx": "OKX (歐易)",
       "cookieLabel": "Cookie 字串",
+      "bitgetCurlPlaceholder": "請貼上完整的 Bitget cURL",
       "cookiePlaceholder": "貼上類似 \"lang=zh-CN; session_id=...\" 的內容，或直接貼上包含 Cookie 的 cURL 指令，系統會自動擷取。",
       "cancel": "取消",
       "save": "儲存上傳",
@@ -1442,6 +1443,7 @@
       "warningBody": "請勿將此資訊透露給其他人，以免造成資產損失。"
     },
     "list": {
+      "projectRequired": "待專案驗證",
       "title": "我的交易所 Cookie",
       "emptyTitle": "暫無 Cookie 資料",
       "emptyDesc": "您尚未綁定任何交易所 Cookie，請透過上方瀏覽器外掛或手動上傳來取得並綁定。",
@@ -1460,6 +1462,7 @@
       "confirm": "確認修改"
     },
     "toast": {
+      "uploadFailed": "上傳失敗",
       "fetchFailed": "取得資料失敗",
       "noData": "暫無資料",
       "uploadSuccess": "上傳成功",
@@ -1726,6 +1729,7 @@
       "next": "下一頁"
     },
     "platforms": {
+      "bitgetHome": "Bitget",
       "3": "幣coin",
       "4": "熱門",
       "99": "Fomo",
@@ -1733,6 +1737,7 @@
       "api": "API跟單"
     },
     "roleType": {
+      "bitgetHome": "主頁倉位",
       "okxContract": "合約帶單",
       "okxProfile": "個人概況",
       "okxCookieProject": "跟單專案",
@@ -1919,6 +1924,7 @@
       "confirmStop": "確認終止"
     },
     "platforms": {
+      "bitgetHome": "Bitget",
       "3": "幣coin",
       "4": "熱門",
       "unknown": "未知",
@@ -1927,6 +1933,7 @@
       "api": "API跟單"
     },
     "roleType": {
+      "bitgetHome": "主頁倉位",
       "okxContract": "合約帶單",
       "okxProfile": "個人概況",
       "okxCookieProject": "跟單專案",
@@ -2286,6 +2293,7 @@
       "submit": "建立跟單"
     },
     "traderType": {
+      "bitget": {"source": "Bitget · 主頁倉位", "home": "主頁倉位"},
       "okx": {
         "contract": "合約帶單",
         "project": "跟單項目"
@@ -2296,6 +2304,7 @@
       }
     },
     "cookie": {
+      "projectRequired": "待專案驗證",
       "myTab": "我的 Cookie",
       "searchTab": "發現 Cookie",
       "statusLabel": "狀態:",
@@ -2684,6 +2693,7 @@
         "percent": "{value}%"
       },
       "platforms": {
+        "13": "Bitget",
         "1": "OKX",
         "2": "Binance",
         "3": "幣coin",
@@ -2698,6 +2708,7 @@
         "11": "Gate API"
       },
       "roleTypes": {
+        "bitgetHome": "主頁倉位",
         "okxContract": "合約帶單",
         "okxProfile": "個人概況",
         "okxCookieProject": "跟單專案",
@@ -2735,6 +2746,7 @@
       }
     },
     "positions": {
+      "bitgetBalance": "交易員權益 {balance} USDT",
       "snapshot": "快照 {time}",
       "positionCount": "{count} 個倉位",
       "openRatio": "開倉比例 {ratio}%",

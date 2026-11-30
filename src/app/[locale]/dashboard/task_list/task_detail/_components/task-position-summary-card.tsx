@@ -199,6 +199,7 @@ export function TaskPositionSummaryCard({
   const followOnlyPositions = summary?.follow_only_positions ?? []
   const snapshotTime = formatSnapshotTime(summary?.leader_snapshot_saved_at_ms, locale)
   const traderPlatform = task?.trader_platform as number | string | undefined
+  const bitgetBalance = String(traderPlatform) === '13' ? positions[0]?.leader_position?.balance : undefined
 
   return (
     <section className='space-y-2'>
@@ -207,6 +208,9 @@ export function TaskPositionSummaryCard({
           <span className='truncate'>{t('positions.snapshot', { time: snapshotTime || '-' })}</span>
           {!loading && positions.length > 0 ? (
             <span className='text-foreground/70'>· {t('positions.positionCount', { count: positions.length })}</span>
+          ) : null}
+          {typeof bitgetBalance === 'string' || typeof bitgetBalance === 'number' ? (
+            <span className='text-foreground/70'>· {t('positions.bitgetBalance', { balance: bitgetBalance })}</span>
           ) : null}
           {followRatioPreview?.ready ? (
             <Tooltip>

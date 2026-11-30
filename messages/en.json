@@ -1422,6 +1422,7 @@
       "binance": "Binance",
       "okx": "OKX",
       "cookieLabel": "Cookie string",
+      "bitgetCurlPlaceholder": "Paste the complete Bitget cURL",
       "cookiePlaceholder": "Paste content like \"lang=zh-CN; session_id=...\", or paste a cURL command that includes Cookie — it will be extracted automatically.",
       "cancel": "Cancel",
       "save": "Save upload",
@@ -1440,6 +1441,7 @@
       "warningBody": "Do not share this information with others, or you may risk asset loss."
     },
     "list": {
+      "projectRequired": "Portfolio verification pending",
       "title": "My exchange Cookies",
       "emptyTitle": "No Cookie data yet",
       "emptyDesc": "You have not bound any exchange Cookie. Use the browser extension or manual upload above.",
@@ -1458,6 +1460,7 @@
       "confirm": "Confirm"
     },
     "toast": {
+      "uploadFailed": "Upload failed",
       "fetchFailed": "Failed to load data",
       "noData": "No data available",
       "uploadSuccess": "Uploaded successfully",
@@ -1724,6 +1727,7 @@
       "next": "Next"
     },
     "platforms": {
+      "bitgetHome": "Bitget",
       "3": "BiCoin",
       "4": "Hot",
       "99": "Fomo",
@@ -1731,6 +1735,7 @@
       "api": "API-to-API Copy"
     },
     "roleType": {
+      "bitgetHome": "Profile Positions",
       "okxContract": "Futures lead",
       "okxProfile": "Profile",
       "okxCookieProject": "Copy project",
@@ -1917,6 +1922,7 @@
       "confirmStop": "Confirm stop"
     },
     "platforms": {
+      "bitgetHome": "Bitget",
       "3": "BiCoin",
       "4": "Hot",
       "unknown": "Unknown",
@@ -1925,6 +1931,7 @@
       "api": "API-to-API Copy"
     },
     "roleType": {
+      "bitgetHome": "Profile Positions",
       "okxContract": "Futures lead",
       "okxProfile": "Profile",
       "okxCookieProject": "Copy project",
@@ -2284,6 +2291,7 @@
       "submit": "Create copy task"
     },
     "traderType": {
+      "bitget": {"source": "Bitget · Profile Positions", "home": "Profile Positions"},
       "okx": {
         "contract": "Futures lead trading",
         "project": "Lead trading project"
@@ -2294,6 +2302,7 @@
       }
     },
     "cookie": {
+      "projectRequired": "Portfolio verification pending",
       "myTab": "My Cookies",
       "searchTab": "Discover Cookies",
       "statusLabel": "Status:",
@@ -2682,6 +2691,7 @@
         "percent": "{value}%"
       },
       "platforms": {
+        "13": "Bitget",
         "1": "OKX",
         "2": "Binance",
         "3": "BiCoin",
@@ -2696,6 +2706,7 @@
         "11": "Gate API"
       },
       "roleTypes": {
+        "bitgetHome": "Profile Positions",
         "okxContract": "Futures lead",
         "okxProfile": "Profile",
         "okxCookieProject": "Copy project",
@@ -2733,6 +2744,7 @@
       }
     },
     "positions": {
+      "bitgetBalance": "Trader equity {balance} USDT",
       "snapshot": "Snapshot {time}",
       "positionCount": "{count} positions",
       "openRatio": "Open ratio {ratio}%",

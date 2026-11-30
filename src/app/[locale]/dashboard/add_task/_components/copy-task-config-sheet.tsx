@@ -49,7 +49,7 @@ function buildUniqueName(
   traderPlatform: number | string | undefined
 ): string {
   const tp = Number(traderPlatform)
-  if (tp !== 7 && tp !== 8 && tp !== 99) {
+  if (tp !== 7 && tp !== 8 && tp !== 13 && tp !== 99) {
     return traderId
   }
 
@@ -499,7 +499,7 @@ export interface CopyTaskConfigSheetProps {
   traderId: string | null
   traderName?: string
   platform: 'binance' | 'okx' | 'cookie' | 'exchange' | 'hyper' | 'hot' | string
-  traderPlatform?: number | string // 交易员平台 ID (1: OKX, 2: Binance, 3: 币coin, 4: 热门, 5: Cookie, 6: API, 7: 币安带单, 8: OKX带单, 10: Hyperliquid, 11: Gate API, 99: Fomo)
+  traderPlatform?: number | string // 交易员平台 ID (1: OKX, 2: Binance, 3: 币coin, 4: 热门, 5: Cookie, 6: API, 7: 币安带单, 8: OKX带单, 10: Hyperliquid, 11: Gate API, 13: Bitget, 99: Fomo)
   roleType?: string // 交易员实盘类型，由上一级页面传入
   cookieId?: string
   initialBenchMark?: string | number // 初始本金，如已有则优先使用该值
@@ -580,7 +580,8 @@ export function CopyTaskConfigSheet({
     String(traderPlatform) === '99' || String(platform || '').toLowerCase() === 'fomo'
 
   // Fomo 不支持区间委托
-  const disableIntervalOpen = hideFollowLeverage || isFomoFollow
+  const isBitgetHome = Number(traderPlatform) === 13
+  const disableIntervalOpen = hideFollowLeverage || isFomoFollow || isBitgetHome
 
   // Form State
   const [formData, setFormData] = useState({
@@ -725,7 +726,7 @@ export function CopyTaskConfigSheet({
           first_open_type: disableIntervalOpen ? 1 : initialTaskData.first_open_type || 1,
           uplRatio: initialTaskData.uplRatio ? String(initialTaskData.uplRatio) : prev.uplRatio,
           first_order_set:
-            isFomoFollow && Number(initialTaskData.first_order_set) === 3
+            isBitgetHome || (isFomoFollow && Number(initialTaskData.first_order_set) === 3)
               ? 1
               : initialTaskData.first_order_set || 1
         }))
@@ -789,7 +790,7 @@ export function CopyTaskConfigSheet({
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, traderId, platform, hideFollowLeverage, disableIntervalOpen, initialBenchMark, initialTaskData])
+  }, [isOpen, traderId, platform, hideFollowLeverage, disableIntervalOpen, initialBenchMark, initialTaskData, isBitgetHome])
 
   const followRatioPreview =
     formData.follow_type === '2'
@@ -810,7 +811,7 @@ export function CopyTaskConfigSheet({
 
   const selectedApi = apiOptions.find(api => String(api.id) === formData.api_id)
   const showEquityOption =
-    ([1, 2, 3, 6, 7, 8, 11].includes(Number(traderPlatform)) && String(mappedRoleType) === '1') ||
+    ([1, 2, 3, 6, 7, 8, 11, 13].includes(Number(traderPlatform)) && String(mappedRoleType) === '1') ||
     ([1, 2, 3, 8].includes(Number(traderPlatform)) && String(mappedRoleType) === '2') ||
     (Number(traderPlatform) === 7 && ['2', '3'].includes(String(mappedRoleType))) ||
     (Number(traderPlatform) === 10 && ['1', '2'].includes(String(mappedRoleType)))
@@ -895,7 +896,7 @@ export function CopyTaskConfigSheet({
         first_open_type: disableIntervalOpen ? '1' : String(formData.first_open_type),
         uplRatio: formData.uplRatio,
         first_order_set:
-          isFomoFollow && Number(formData.first_order_set) === 3
+          isBitgetHome || (isFomoFollow && Number(formData.first_order_set) === 3)
             ? '1'
             : String(formData.first_order_set),
         posSide_set: toggles.posSide_set_visible ? '2' : '1',
@@ -996,7 +997,7 @@ export function CopyTaskConfigSheet({
   const isCookieFollow = normalizedPlatform === 'cookie' || normalizedTraderPlatform === '7' || normalizedTraderPlatform === '8'
   const isRoleTypeTwo = normalizedRoleType === '2'
 
-  const allCopyApi = !isApiFollow && !isHotFollow && (
+  const allCopyApi = !isBitgetHome && !isApiFollow && !isHotFollow && (
     isHyperliquidFollow ||
     isOkxFollow ||
     isCookieFollow ||

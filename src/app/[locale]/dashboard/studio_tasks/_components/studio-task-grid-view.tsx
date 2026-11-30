@@ -38,6 +38,7 @@ const getPlatformMap = (t: TranslateFn): Record<number, { name: string; logo: st
   8: { name: 'OKX Cookie', logo: '/exchanges/okx.png' },
   10: { name: 'Hyperliquid', logo: '/exchanges/hlq_logo.png' },
   11: { name: t('platforms.api'), logo: '/exchanges/gate.png' },
+  13: { name: t('platforms.bitgetHome'), logo: '/exchanges/bitget.png' },
   99: { name: 'Fomo', logo: '/exchanges/fomo.png' }
 })
 
@@ -66,6 +67,8 @@ const getRoleTypeLabel = (t: TranslateFn, platform: number, roleType?: number | 
   } else if (platform === 3) {
     if (rt === '1') return t('roleType.bicoinOps')
     if (rt === '2') return t('roleType.bicoinPosition')
+  } else if (platform === 13) {
+    if (rt === '1') return t('roleType.bitgetHome')
   } else if (platform === 99) {
     if (rt === '1') return t('roleType.fomoContract')
   }

@@ -1,4 +1,4 @@
-export type ExchangePlatform = 'okx' | 'binance'
+export type ExchangePlatform = 'okx' | 'binance' | 'bitget'
 
 const TRADER_ID_PATTERN = /^[A-Za-z0-9_-]+$/
 
@@ -26,6 +26,13 @@ function parseTraderIdFromUrl(urlStr: string, targetExchange: ExchangePlatform):
     const normalized = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
     const url = new URL(normalized)
     const segments = url.pathname.split('/').filter(Boolean)
+
+    if (targetExchange === 'bitget') {
+      if (url.hostname !== 'bitget.com' && url.hostname !== 'www.bitget.com') return null
+      const id = extractSegmentAfter(segments, 'futures-trader')
+
+      return id && /^[0-9]+$/.test(id) ? id : null
+    }
 
     if (targetExchange === 'okx') {
       const copyRelId = url.searchParams.get('copyRelId')?.trim()
@@ -68,6 +75,10 @@ export function parseTraderUrl(input: string, targetExchange: ExchangePlatform):
   const trimmed = input.trim()
 
   if (!trimmed) return null
+
+  if (targetExchange === 'bitget' && !looksLikeUrl(trimmed)) {
+    return /^[0-9]+$/.test(trimmed) ? trimmed : null
+  }
 
   if (looksLikeUrl(trimmed)) {
     return parseTraderIdFromUrl(trimmed, targetExchange)

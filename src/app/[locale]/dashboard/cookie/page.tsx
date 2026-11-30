@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 
 import { getCookies, addOrUpdateCookie, updateCookieName } from '@/api/cookie'
+import { prepareManualCookieUpload } from '@/lib/cookie-platform'
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -35,6 +36,7 @@ type CookieItem = {
   curl_name: string
   exchange: number | string
   available: boolean
+  reason?: string
   updated_at: string
 }
 
@@ -53,6 +55,7 @@ export default function CookiePage() {
   const exchangeKey = (exchange: number | string) => {
     const value = String(exchange)
     if (value === '2') return 'binance'
+    if (value === '4') return 'bitget'
     if (value === '99') return 'fomo'
     return 'okx'
   }
@@ -60,6 +63,7 @@ export default function CookiePage() {
   const exchangeLabel = (exchange: number | string) => {
     const key = exchangeKey(exchange)
     if (key === 'binance') return t('manual.binance')
+    if (key === 'bitget') return 'Bitget'
     if (key === 'fomo') return 'Fomo'
     return t('manual.okx')
   }
@@ -98,7 +102,7 @@ export default function CookiePage() {
     try {
       const res = await addOrUpdateCookie({
         exchange: newPlatform,
-        curl_text: newCookie
+        curl_text: prepareManualCookieUpload(newPlatform, newCookie)
       })
 
       if (res.code === 0) {
@@ -106,6 +110,8 @@ export default function CookiePage() {
         setNewCookie('')
         setIsUploadOpen(false)
         fetchCookies()
+      } else {
+        toast.error(res.error || t('toast.uploadFailed'))
       }
     } catch (e) {
       console.error(e)
@@ -143,30 +149,6 @@ export default function CookiePage() {
     setEditingCookie(cookie)
     setNewCookieName(cookie.curl_name || '')
     setIsEditNameOpen(true)
-  }
-
-  const handleCookieChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const value = e.target.value
-
-    if (value.trim().startsWith('curl') || value.includes('-H')) {
-      const match = value.match(/-H\s+(['"])[cC]ookie:\s*(.*?)\1/)
-
-      if (match && match[2]) {
-        setNewCookie(match[2])
-
-        return
-      }
-
-      const unquotedMatch = value.match(/-H\s+[cC]ookie:\s*(\S+)/)
-
-      if (unquotedMatch && unquotedMatch[1]) {
-        setNewCookie(unquotedMatch[1])
-
-        return
-      }
-    }
-
-    setNewCookie(value)
   }
 
   const browserDownloads = [
@@ -345,7 +327,7 @@ export default function CookiePage() {
                       <SelectContent>
                         <SelectItem value='2'>{t('manual.binance')}</SelectItem>
                         <SelectItem value='1'>{t('manual.okx')}</SelectItem>
-                        <SelectItem value='bitget'>Bitget</SelectItem>
+                        <SelectItem value='4'>Bitget</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -353,10 +335,10 @@ export default function CookiePage() {
                     <Label htmlFor='cookie'>{t('manual.cookieLabel')}</Label>
                     <Textarea
                       id='cookie'
-                      placeholder={t('manual.cookiePlaceholder')}
+                      placeholder={t(newPlatform === '4' ? 'manual.bitgetCurlPlaceholder' : 'manual.cookiePlaceholder')}
                       className='h-32 resize-none'
                       value={newCookie}
-                      onChange={handleCookieChange}
+                      onChange={event => setNewCookie(event.target.value)}
                     />
                   </div>
                 </div>
@@ -448,8 +430,10 @@ export default function CookiePage() {
               >
                 <div
                   className={`absolute inset-x-0 top-0 h-1 w-full ${
-                    cookie.available
-                      ? 'bg-gradient-to-r from-emerald-400 to-green-500'
+                    cookie.reason === 'bitget_project_required'
+                      ? 'bg-muted'
+                      : cookie.available
+                        ? 'bg-gradient-to-r from-emerald-400 to-green-500'
                       : 'bg-gradient-to-r from-red-400 to-rose-500'
                   }`}
                 />
@@ -468,12 +452,14 @@ export default function CookiePage() {
                         <Badge
                           variant='secondary'
                           className={`w-fit px-1.5 py-0 text-[9px] font-medium ${
-                            cookie.available
-                              ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400'
+                            cookie.reason === 'bitget_project_required'
+                              ? 'bg-muted text-muted-foreground'
+                              : cookie.available
+                                ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400'
                               : 'bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400'
                           }`}
                         >
-                          {cookie.available ? t('list.active') : t('list.inactive')}
+                          {cookie.reason === 'bitget_project_required' ? t('list.projectRequired') : cookie.available ? t('list.active') : t('list.inactive')}
                         </Badge>
                       </div>
                     </div>

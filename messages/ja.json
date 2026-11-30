@@ -1422,6 +1422,7 @@
       "binance": "Binance",
       "okx": "OKX",
       "cookieLabel": "Cookie 文字列",
+      "bitgetCurlPlaceholder": "Bitget の完全な cURL を貼り付けてください",
       "cookiePlaceholder": "\"lang=zh-CN; session_id=...\" のような内容、または Cookie を含む cURL を貼り付けてください。自動抽出されます。",
       "cancel": "キャンセル",
       "save": "保存してアップロード",
@@ -1440,6 +1441,7 @@
       "warningBody": "この情報を他人に共有しないでください。資産損失のリスクがあります。"
     },
     "list": {
+      "projectRequired": "ポートフォリオ確認待ち",
       "title": "マイ取引所 Cookie",
       "emptyTitle": "Cookie データがありません",
       "emptyDesc": "まだ取引所 Cookie が連携されていません。上の拡張機能または手動アップロードをご利用ください。",
@@ -1458,6 +1460,7 @@
       "confirm": "変更を確定"
     },
     "toast": {
+      "uploadFailed": "アップロードに失敗しました",
       "fetchFailed": "データの取得に失敗しました",
       "noData": "データがありません",
       "uploadSuccess": "アップロードしました",
@@ -1724,6 +1727,7 @@
       "next": "次へ"
     },
     "platforms": {
+      "bitgetHome": "Bitget",
       "3": "BiCoin",
       "4": "人気",
       "99": "Fomo",
@@ -1731,6 +1735,7 @@
       "api": "API-to-API コピー"
     },
     "roleType": {
+      "bitgetHome": "プロフィールのポジション",
       "okxContract": "先物リード",
       "okxProfile": "プロフィール",
       "okxCookieProject": "コピー案件",
@@ -1917,6 +1922,7 @@
       "confirmStop": "停止する"
     },
     "platforms": {
+      "bitgetHome": "Bitget",
       "3": "BiCoin",
       "4": "人気",
       "unknown": "不明",
@@ -1925,6 +1931,7 @@
       "api": "API-to-API コピー"
     },
     "roleType": {
+      "bitgetHome": "プロフィールのポジション",
       "okxContract": "先物リード",
       "okxProfile": "プロフィール",
       "okxCookieProject": "コピー案件",
@@ -2284,6 +2291,7 @@
       "submit": "コピータスクを作成"
     },
     "traderType": {
+      "bitget": {"source": "Bitget · プロフィールのポジション", "home": "プロフィールのポジション"},
       "okx": {
         "contract": "先物リードトレーディング",
         "project": "リードトレーディングプロジェクト"
@@ -2294,6 +2302,7 @@
       }
     },
     "cookie": {
+      "projectRequired": "ポートフォリオ確認待ち",
       "myTab": "マイ Cookie",
       "searchTab": "Cookie を発見",
       "statusLabel": "状態:",
@@ -2682,6 +2691,7 @@
         "percent": "{value}%"
       },
       "platforms": {
+        "13": "Bitget",
         "1": "OKX",
         "2": "Binance",
         "3": "BiCoin",
@@ -2696,6 +2706,7 @@
         "11": "Gate API"
       },
       "roleTypes": {
+        "bitgetHome": "プロフィールのポジション",
         "okxContract": "先物リード",
         "okxProfile": "プロフィール",
         "okxCookieProject": "コピー案件",
@@ -2733,6 +2744,7 @@
       }
     },
     "positions": {
+      "bitgetBalance": "トレーダー資産 {balance} USDT",
       "snapshot": "スナップショット {time}",
       "positionCount": "{count} 建玉",
       "openRatio": "建玉比率 {ratio}%",

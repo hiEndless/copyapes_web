@@ -26,14 +26,14 @@ type CookieTrader = {
   id: string
   name: string
   owner?: string
-  status: 'active' | 'expired'
+  status: 'active' | 'expired' | 'projectRequired'
   platform: 'okx' | 'binance' | 'bitget' | 'gate'
 }
 
 export default function CookieTaskPage() {
   const t = useTranslations('DashboardCookieTask')
   const [myCookies, setMyCookies] = React.useState<CookieTrader[]>([])
-  const [exchange, setExchange] = React.useState<'okx' | 'binance' | ''>('okx')
+  const [exchange, setExchange] = React.useState<'okx' | 'binance' | 'bitget'>('okx')
   const [traderUrl, setTraderUrl] = React.useState('')
   const [uniqueName, setUniqueName] = React.useState('')
   const [traderType, setTraderType] = React.useState('')
@@ -52,13 +52,13 @@ export default function CookieTaskPage() {
           const mappedCookies: CookieTrader[] = res.data.flatMap((c: any) => {
             const platform = mapCookieExchangeToPlatform(c.exchange)
 
-            if (platform !== 'okx' && platform !== 'binance') return []
+            if (platform !== 'okx' && platform !== 'binance' && platform !== 'bitget') return []
 
             return [
               {
                 id: String(c.curl_id),
                 name: c.curl_name,
-                status: (c.available ? 'active' : 'expired') as CookieTrader['status'],
+                status: c.reason === 'bitget_project_required' ? 'projectRequired' : c.available ? 'active' : 'expired',
                 platform
               }
             ]
@@ -75,7 +75,7 @@ export default function CookieTaskPage() {
   }, [])
 
   const handleSearch = async () => {
-    if (!searchQuery.trim()) {
+    if (exchange === 'bitget' || !searchQuery.trim()) {
       setSearchResults(null)
 
       return
@@ -121,13 +121,8 @@ export default function CookieTaskPage() {
 
   React.useEffect(() => {
     // 切换交易所或加载数据时，默认选中第一个有效的 Cookie
-    const firstActive = currentMyCookies.find(c => c.status === 'active')
-
-    if (firstActive) {
-      setSelectedTrader(firstActive)
-    } else {
-      setSelectedTrader(null)
-    }
+    const firstAvailable = myCookies.find(c => c.platform === exchange && c.status !== 'expired')
+    setSelectedTrader(firstAvailable ?? null)
   }, [exchange, myCookies])
 
   const invalidTraderUrlText = t('errors.invalidUrl')
@@ -152,11 +147,15 @@ export default function CookieTaskPage() {
     setUniqueName(parsed ?? invalidTraderUrlText)
   }
 
-  const handleExchangeChange = (value: 'okx' | 'binance') => {
+  const handleExchangeChange = (value: 'okx' | 'binance' | 'bitget') => {
+    if (value === exchange) return
+
     setExchange(value)
     setTraderUrl('')
     setUniqueName('')
-    setTraderType('')
+    setTraderType(value === 'bitget' ? '1' : '')
+    setSearchResults(null)
+    setSelectedTrader(null)
   }
 
   return (
@@ -252,7 +251,7 @@ export default function CookieTaskPage() {
               {/* 0. 选择目标交易所 */}
               <div className='space-y-3' {...tourAnchor(TOUR_ANCHORS.cookieTaskExchange)}>
                 <Label>{t('form.selectExchange')}</Label>
-                <div className='grid grid-cols-2 gap-3 sm:gap-4'>
+                <div className='grid grid-cols-3 gap-3 sm:gap-4'>
                   <button
                     type='button'
                     onClick={() => handleExchangeChange('okx')}
@@ -297,6 +296,18 @@ export default function CookieTaskPage() {
                       className='h-6 w-auto object-contain sm:h-7'
                     />
                   </button>
+                  <button
+                    type='button'
+                    aria-pressed={exchange === 'bitget'}
+                    onClick={() => handleExchangeChange('bitget')}
+                    className={cn(
+                      'hover:bg-muted/50 flex h-16 flex-col items-center justify-center gap-1 rounded-xl border-2 p-2 text-xs transition-all sm:h-20 sm:text-sm',
+                      exchange === 'bitget' ? 'border-primary bg-primary/5' : 'bg-muted/30 hover:border-primary/20 border-transparent'
+                    )}
+                  >
+                    <Image src='/exchanges/bitget.png' alt='' width={24} height={24} />
+                    {t('traderType.bitget.source')}
+                  </button>
                 </div>
               </div>
 
@@ -311,11 +322,13 @@ export default function CookieTaskPage() {
               )}
 
               {/* 1. 选择目标交易所的 Cookie */}
-              <Tabs defaultValue='my-cookie' className='w-full pt-4' {...tourAnchor(TOUR_ANCHORS.cookieTaskSource)}>
-                <TabsList className='mb-6 grid w-full grid-cols-2'>
-                  <TabsTrigger value='my-cookie'>{t('cookie.myTab')}</TabsTrigger>
-                  <TabsTrigger value='search-cookie'>{t('cookie.searchTab')}</TabsTrigger>
-                </TabsList>
+              <Tabs key={exchange} defaultValue='my-cookie' className='w-full pt-4' {...tourAnchor(TOUR_ANCHORS.cookieTaskSource)}>
+                {exchange !== 'bitget' && (
+                  <TabsList className='mb-6 grid w-full grid-cols-2'>
+                    <TabsTrigger value='my-cookie'>{t('cookie.myTab')}</TabsTrigger>
+                    <TabsTrigger value='search-cookie'>{t('cookie.searchTab')}</TabsTrigger>
+                  </TabsList>
+                )}
 
                 {/* 1. 我的 Cookie */}
                 <TabsContent value='my-cookie' className='space-y-4'>
@@ -326,13 +339,13 @@ export default function CookieTaskPage() {
                           key={cookie.id}
                           className={cn(
                             'relative flex cursor-pointer flex-col justify-between p-4 transition-colors',
-                            cookie.status === 'active'
+                            cookie.status !== 'expired'
                               ? 'hover:border-primary/50'
                               : 'cursor-not-allowed opacity-60',
                             selectedTrader?.id === cookie.id ? 'border-primary bg-primary/5' : ''
                           )}
                           onClick={() => {
-                            if (cookie.status === 'active') {
+                            if (cookie.status !== 'expired') {
                               handleCopy(cookie)
                             }
                           }}
@@ -352,10 +365,10 @@ export default function CookieTaskPage() {
                                 <span
                                   className={cn(
                                     'font-medium',
-                                    cookie.status === 'active' ? 'text-green-500' : 'text-destructive'
+                                    cookie.status === 'active' ? 'text-green-500' : cookie.status === 'expired' ? 'text-destructive' : 'text-muted-foreground'
                                   )}
                                 >
-                                  {cookie.status === 'active' ? t('cookie.statusActive') : t('cookie.statusExpired')}
+                                  {t(cookie.status === 'projectRequired' ? 'cookie.projectRequired' : cookie.status === 'active' ? 'cookie.statusActive' : 'cookie.statusExpired')}
                                 </span>
                               </p>
                             </div>
@@ -371,7 +384,7 @@ export default function CookieTaskPage() {
                             ? t('cookie.exchangeOkx')
                             : exchange === 'binance'
                               ? t('cookie.exchangeBinance')
-                              : exchange
+                              : 'Bitget'
                       })}
                     </div>
                   )}
@@ -465,7 +478,10 @@ export default function CookieTaskPage() {
                       exchange ? t('form.traderInputPlaceholder') : t('form.traderInputPlaceholderNoExchange')
                     }
                     value={traderUrl}
-                    onChange={e => setTraderUrl(e.target.value)}
+                    onChange={e => {
+                      setTraderUrl(e.target.value)
+                      setUniqueName('')
+                    }}
                   />
                   <Button
                     onClick={handleParseUrl}
@@ -495,24 +511,28 @@ export default function CookieTaskPage() {
                     <span className='text-destructive'>*</span>
                     {t('form.traderTypeLabel')}
                   </Label>
-                  <Select onValueChange={setTraderType} value={traderType}>
-                    <SelectTrigger className='w-full'>
-                      <SelectValue placeholder={t('form.traderTypePlaceholder')} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {exchange === 'okx' ? (
-                        <>
-                          <SelectItem value='1'>{t('traderType.okx.contract')}</SelectItem>
-                          <SelectItem value='2'>{t('traderType.okx.project')}</SelectItem>
-                        </>
-                      ) : (
-                        <>
-                          <SelectItem value='1'>{t('traderType.binance.project')}</SelectItem>
-                          <SelectItem value='3'>{t('traderType.binance.smartMoney')}</SelectItem>
-                        </>
-                      )}
-                    </SelectContent>
-                  </Select>
+                  {exchange === 'bitget' ? (
+                    <Input value={t('traderType.bitget.home')} readOnly />
+                  ) : (
+                    <Select onValueChange={setTraderType} value={traderType}>
+                      <SelectTrigger className='w-full'>
+                        <SelectValue placeholder={t('form.traderTypePlaceholder')} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {exchange === 'okx' ? (
+                          <>
+                            <SelectItem value='1'>{t('traderType.okx.contract')}</SelectItem>
+                            <SelectItem value='2'>{t('traderType.okx.project')}</SelectItem>
+                          </>
+                        ) : (
+                          <>
+                            <SelectItem value='1'>{t('traderType.binance.project')}</SelectItem>
+                            <SelectItem value='3'>{t('traderType.binance.smartMoney')}</SelectItem>
+                          </>
+                        )}
+                      </SelectContent>
+                    </Select>
+                  )}
                 </div>
               )}
             </CardContent>
@@ -522,7 +542,9 @@ export default function CookieTaskPage() {
                   !exchange ||
                   isInvalidUniqueName(uniqueName, [invalidTraderUrlText, selectExchangeFirstText]) ||
                   !traderType ||
-                  !selectedTrader
+                  !selectedTrader ||
+                  selectedTrader.platform !== exchange ||
+                  (exchange === 'bitget' && selectedTrader.status === 'expired')
                 }
                 onClick={() => setIsConfigOpen(true)}
               >
@@ -541,7 +563,7 @@ export default function CookieTaskPage() {
         traderId={uniqueName}
         traderName={uniqueName}
         platform={exchange}
-        traderPlatform={exchange === 'binance' ? 7 : 8}
+        traderPlatform={exchange === 'bitget' ? 13 : exchange === 'binance' ? 7 : 8}
         roleType={traderType}
         cookieId={selectedTrader?.id}
       />
