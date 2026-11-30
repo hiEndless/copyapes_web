@@ -75,7 +75,7 @@ export default function CookieTaskPage() {
   }, [])
 
   const handleSearch = async () => {
-    if (exchange === 'bitget' || !searchQuery.trim()) {
+    if (!searchQuery.trim()) {
       setSearchResults(null)
 
       return
@@ -88,7 +88,7 @@ export default function CookieTaskPage() {
         const results: CookieTrader[] = res.data.flatMap((c: any) => {
           const platform = mapCookieExchangeToPlatform(c.exchange)
 
-          if (platform !== 'okx' && platform !== 'binance') return []
+          if (platform !== 'okx' && platform !== 'binance' && platform !== 'bitget') return []
           if (exchange && platform !== exchange) return []
 
           return [
@@ -96,7 +96,11 @@ export default function CookieTaskPage() {
               id: String(c.curl_id),
               name: c.curl_name,
               owner: c.username || t('cookie.anonymousFallback'),
-              status: (c.available ? 'active' : 'expired') as CookieTrader['status'],
+              status: isBitgetCookieProbeUnavailable(c.exchange, c.status)
+                ? 'probeUnavailable'
+                : c.available
+                  ? 'active'
+                  : 'expired',
               platform
             }
           ]
@@ -301,12 +305,17 @@ export default function CookieTaskPage() {
                     aria-pressed={exchange === 'bitget'}
                     onClick={() => handleExchangeChange('bitget')}
                     className={cn(
-                      'hover:bg-muted/50 flex h-16 flex-col items-center justify-center gap-1 rounded-xl border-2 p-2 text-xs transition-all sm:h-20 sm:text-sm',
+                      'hover:bg-muted/50 flex h-16 items-center justify-center rounded-xl border-2 p-3 transition-all sm:h-20 sm:p-4',
                       exchange === 'bitget' ? 'border-primary bg-primary/5' : 'bg-muted/30 hover:border-primary/20 border-transparent'
                     )}
                   >
-                    <Image src='/exchanges/bitget.png' alt='' width={24} height={24} />
-                    {t('traderType.bitget.source')}
+                    <Image
+                      src='/exchanges/bitget/logo.png'
+                      alt='Bitget'
+                      width={120}
+                      height={32}
+                      className='h-6 w-auto max-w-full object-contain sm:h-7'
+                    />
                   </button>
                 </div>
               </div>
@@ -323,12 +332,10 @@ export default function CookieTaskPage() {
 
               {/* 1. 选择目标交易所的 Cookie */}
               <Tabs key={exchange} defaultValue='my-cookie' className='w-full pt-4' {...tourAnchor(TOUR_ANCHORS.cookieTaskSource)}>
-                {exchange !== 'bitget' && (
-                  <TabsList className='mb-6 grid w-full grid-cols-2'>
-                    <TabsTrigger value='my-cookie'>{t('cookie.myTab')}</TabsTrigger>
-                    <TabsTrigger value='search-cookie'>{t('cookie.searchTab')}</TabsTrigger>
-                  </TabsList>
-                )}
+                <TabsList className='mb-6 grid w-full grid-cols-2'>
+                  <TabsTrigger value='my-cookie'>{t('cookie.myTab')}</TabsTrigger>
+                  <TabsTrigger value='search-cookie'>{t('cookie.searchTab')}</TabsTrigger>
+                </TabsList>
 
                 {/* 1. 我的 Cookie */}
                 <TabsContent value='my-cookie' className='space-y-4'>
@@ -418,11 +425,11 @@ export default function CookieTaskPage() {
                           key={cookie.id}
                           className={cn(
                             'relative flex cursor-pointer flex-col justify-between p-4 transition-colors',
-                            cookie.status === 'active' ? 'hover:border-primary/50' : 'cursor-not-allowed opacity-60',
+                            cookie.status !== 'expired' ? 'hover:border-primary/50' : 'cursor-not-allowed opacity-60',
                             selectedTrader?.id === cookie.id ? 'border-primary bg-primary/5' : ''
                           )}
                           onClick={() => {
-                            if (cookie.status === 'active') {
+                            if (cookie.status !== 'expired') {
                               handleCopy(cookie)
                             }
                           }}
@@ -447,10 +454,10 @@ export default function CookieTaskPage() {
                                 <span
                                   className={cn(
                                     'font-medium',
-                                    cookie.status === 'active' ? 'text-green-500' : 'text-destructive'
+                                    cookie.status === 'active' ? 'text-green-500' : cookie.status === 'expired' ? 'text-destructive' : 'text-muted-foreground'
                                   )}
                                 >
-                                  {cookie.status === 'active' ? t('cookie.statusActive') : t('cookie.statusExpired')}
+                                  {t(cookie.status === 'probeUnavailable' ? 'cookie.probeUnavailable' : cookie.status === 'active' ? 'cookie.statusActive' : 'cookie.statusExpired')}
                                 </span>
                               </p>
                             </div>
