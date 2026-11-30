@@ -1735,7 +1735,7 @@
       "api": "API-to-API コピー"
     },
     "roleType": {
-      "bitgetHome": "プロフィールのポジション",
+      "bitgetHome": "先物プロフィールのポジション",
       "okxContract": "先物リード",
       "okxProfile": "プロフィール",
       "okxCookieProject": "コピー案件",
@@ -1931,7 +1931,7 @@
       "api": "API-to-API コピー"
     },
     "roleType": {
-      "bitgetHome": "プロフィールのポジション",
+      "bitgetHome": "先物プロフィールのポジション",
       "okxContract": "先物リード",
       "okxProfile": "プロフィール",
       "okxCookieProject": "コピー案件",
@@ -2291,7 +2291,7 @@
       "submit": "コピータスクを作成"
     },
     "traderType": {
-      "bitget": {"source": "Bitget · プロフィールのポジション", "home": "プロフィールのポジション"},
+      "bitget": {"source": "Bitget · 先物プロフィールのポジション", "home": "先物プロフィールのポジション"},
       "okx": {
         "contract": "先物リードトレーディング",
         "project": "リードトレーディングプロジェクト"
@@ -2706,7 +2706,7 @@
         "11": "Gate API"
       },
       "roleTypes": {
-        "bitgetHome": "プロフィールのポジション",
+        "bitgetHome": "先物プロフィールのポジション",
         "okxContract": "先物リード",
         "okxProfile": "プロフィール",
         "okxCookieProject": "コピー案件",

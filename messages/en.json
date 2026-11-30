@@ -1735,7 +1735,7 @@
       "api": "API-to-API Copy"
     },
     "roleType": {
-      "bitgetHome": "Profile Positions",
+      "bitgetHome": "Futures Profile Positions",
       "okxContract": "Futures lead",
       "okxProfile": "Profile",
       "okxCookieProject": "Copy project",
@@ -1931,7 +1931,7 @@
       "api": "API-to-API Copy"
     },
     "roleType": {
-      "bitgetHome": "Profile Positions",
+      "bitgetHome": "Futures Profile Positions",
       "okxContract": "Futures lead",
       "okxProfile": "Profile",
       "okxCookieProject": "Copy project",
@@ -2291,7 +2291,7 @@
       "submit": "Create copy task"
     },
     "traderType": {
-      "bitget": {"source": "Bitget · Profile Positions", "home": "Profile Positions"},
+      "bitget": {"source": "Bitget · Futures Profile Positions", "home": "Futures Profile Positions"},
       "okx": {
         "contract": "Futures lead trading",
         "project": "Lead trading project"
@@ -2706,7 +2706,7 @@
         "11": "Gate API"
       },
       "roleTypes": {
-        "bitgetHome": "Profile Positions",
+        "bitgetHome": "Futures Profile Positions",
         "okxContract": "Futures lead",
         "okxProfile": "Profile",
         "okxCookieProject": "Copy project",

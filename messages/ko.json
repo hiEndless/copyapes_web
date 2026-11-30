@@ -1735,7 +1735,7 @@
       "api": "API-to-API 카피"
     },
     "roleType": {
-      "bitgetHome": "프로필 포지션",
+      "bitgetHome": "선물 프로필 포지션",
       "okxContract": "선물 리드",
       "okxProfile": "프로필",
       "okxCookieProject": "카피 프로젝트",
@@ -1931,7 +1931,7 @@
       "api": "API-to-API 카피"
     },
     "roleType": {
-      "bitgetHome": "프로필 포지션",
+      "bitgetHome": "선물 프로필 포지션",
       "okxContract": "선물 리드",
       "okxProfile": "프로필",
       "okxCookieProject": "카피 프로젝트",
@@ -2291,7 +2291,7 @@
       "submit": "카피 작업 생성"
     },
     "traderType": {
-      "bitget": {"source": "Bitget · 프로필 포지션", "home": "프로필 포지션"},
+      "bitget": {"source": "Bitget · 선물 프로필 포지션", "home": "선물 프로필 포지션"},
       "okx": {
         "contract": "선물 리드 트레이딩",
         "project": "리드 트레이딩 프로젝트"
@@ -2706,7 +2706,7 @@
         "11": "Gate API"
       },
       "roleTypes": {
-        "bitgetHome": "프로필 포지션",
+        "bitgetHome": "선물 프로필 포지션",
         "okxContract": "선물 리드",
         "okxProfile": "프로필",
         "okxCookieProject": "카피 프로젝트",
