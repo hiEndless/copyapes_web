@@ -1737,7 +1737,7 @@
       "api": "API跟单"
     },
     "roleType": {
-      "bitgetHome": "主页仓位",
+      "bitgetHome": "合约主页仓位",
       "okxContract": "合约带单",
       "okxProfile": "个人概况",
       "okxCookieProject": "跟单项目",
@@ -1933,7 +1933,7 @@
       "api": "API跟单"
     },
     "roleType": {
-      "bitgetHome": "主页仓位",
+      "bitgetHome": "合约主页仓位",
       "okxContract": "合约带单",
       "okxProfile": "个人概况",
       "okxCookieProject": "跟单项目",
@@ -2293,7 +2293,7 @@
       "submit": "创建跟单"
     },
     "traderType": {
-      "bitget": {"source": "Bitget · 主页仓位", "home": "主页仓位"},
+      "bitget": {"source": "Bitget · 合约主页仓位", "home": "合约主页仓位"},
       "okx": {
         "contract": "合约带单",
         "project": "跟单项目"
@@ -2708,7 +2708,7 @@
         "11": "Gate API"
       },
       "roleTypes": {
-        "bitgetHome": "主页仓位",
+        "bitgetHome": "合约主页仓位",
         "okxContract": "合约带单",
         "okxProfile": "个人概况",
         "okxCookieProject": "跟单项目",
