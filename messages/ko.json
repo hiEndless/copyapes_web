@@ -1441,7 +1441,7 @@
       "warningBody": "이 정보를 다른 사람과 공유하지 마세요. 자산 손실 위험이 있습니다."
     },
     "list": {
-      "projectRequired": "포트폴리오 확인 대기",
+      "probeUnavailable": "일시적으로 확인할 수 없음",
       "title": "내 거래소 Cookie",
       "emptyTitle": "Cookie 데이터가 없습니다",
       "emptyDesc": "아직 거래소 Cookie가 연결되어 있지 않습니다. 위 확장 프로그램 또는 수동 업로드를 사용하세요.",
@@ -2302,7 +2302,7 @@
       }
     },
     "cookie": {
-      "projectRequired": "포트폴리오 확인 대기",
+      "probeUnavailable": "일시적으로 확인할 수 없음",
       "myTab": "내 쿠키",
       "searchTab": "쿠키 찾기",
       "statusLabel": "상태:",

@@ -19,14 +19,14 @@ import { CopyTaskConfigSheet } from '../_components/copy-task-config-sheet'
 import { isInvalidUniqueName, parseTraderUrl } from '../_lib/trader-url'
 
 import { getCookies, searchCookie } from '@/api/cookie'
-import { mapCookieExchangeToPlatform } from '@/lib/cookie-platform'
+import { isBitgetCookieProbeUnavailable, mapCookieExchangeToPlatform } from '@/lib/cookie-platform'
 import { cn } from '@/lib/utils'
 
 type CookieTrader = {
   id: string
   name: string
   owner?: string
-  status: 'active' | 'expired' | 'projectRequired'
+  status: 'active' | 'expired' | 'probeUnavailable'
   platform: 'okx' | 'binance' | 'bitget' | 'gate'
 }
 
@@ -58,7 +58,7 @@ export default function CookieTaskPage() {
               {
                 id: String(c.curl_id),
                 name: c.curl_name,
-                status: c.reason === 'bitget_project_required' ? 'projectRequired' : c.available ? 'active' : 'expired',
+                status: isBitgetCookieProbeUnavailable(c.exchange, c.status) ? 'probeUnavailable' : c.available ? 'active' : 'expired',
                 platform
               }
             ]
@@ -368,7 +368,7 @@ export default function CookieTaskPage() {
                                     cookie.status === 'active' ? 'text-green-500' : cookie.status === 'expired' ? 'text-destructive' : 'text-muted-foreground'
                                   )}
                                 >
-                                  {t(cookie.status === 'projectRequired' ? 'cookie.projectRequired' : cookie.status === 'active' ? 'cookie.statusActive' : 'cookie.statusExpired')}
+                                  {t(cookie.status === 'probeUnavailable' ? 'cookie.probeUnavailable' : cookie.status === 'active' ? 'cookie.statusActive' : 'cookie.statusExpired')}
                                 </span>
                               </p>
                             </div>

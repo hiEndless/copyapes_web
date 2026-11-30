@@ -8,7 +8,7 @@ import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 
 import { getCookies, addOrUpdateCookie, updateCookieName } from '@/api/cookie'
-import { prepareManualCookieUpload } from '@/lib/cookie-platform'
+import { isBitgetCookieProbeUnavailable, prepareManualCookieUpload } from '@/lib/cookie-platform'
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -36,7 +36,7 @@ type CookieItem = {
   curl_name: string
   exchange: number | string
   available: boolean
-  reason?: string
+  status?: string
   updated_at: string
 }
 
@@ -430,7 +430,7 @@ export default function CookiePage() {
               >
                 <div
                   className={`absolute inset-x-0 top-0 h-1 w-full ${
-                    cookie.reason === 'bitget_project_required'
+                    isBitgetCookieProbeUnavailable(cookie.exchange, cookie.status)
                       ? 'bg-muted'
                       : cookie.available
                         ? 'bg-gradient-to-r from-emerald-400 to-green-500'
@@ -452,14 +452,14 @@ export default function CookiePage() {
                         <Badge
                           variant='secondary'
                           className={`w-fit px-1.5 py-0 text-[9px] font-medium ${
-                            cookie.reason === 'bitget_project_required'
+                            isBitgetCookieProbeUnavailable(cookie.exchange, cookie.status)
                               ? 'bg-muted text-muted-foreground'
                               : cookie.available
                                 ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400'
                               : 'bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400'
                           }`}
                         >
-                          {cookie.reason === 'bitget_project_required' ? t('list.projectRequired') : cookie.available ? t('list.active') : t('list.inactive')}
+                          {isBitgetCookieProbeUnavailable(cookie.exchange, cookie.status) ? t('list.probeUnavailable') : cookie.available ? t('list.active') : t('list.inactive')}
                         </Badge>
                       </div>
                     </div>

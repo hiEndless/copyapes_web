@@ -1441,7 +1441,7 @@
       "warningBody": "この情報を他人に共有しないでください。資産損失のリスクがあります。"
     },
     "list": {
-      "projectRequired": "ポートフォリオ確認待ち",
+      "probeUnavailable": "一時的に確認できません",
       "title": "マイ取引所 Cookie",
       "emptyTitle": "Cookie データがありません",
       "emptyDesc": "まだ取引所 Cookie が連携されていません。上の拡張機能または手動アップロードをご利用ください。",
@@ -2302,7 +2302,7 @@
       }
     },
     "cookie": {
-      "projectRequired": "ポートフォリオ確認待ち",
+      "probeUnavailable": "一時的に確認できません",
       "myTab": "マイ Cookie",
       "searchTab": "Cookie を発見",
       "statusLabel": "状態:",

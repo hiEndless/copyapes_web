@@ -1441,7 +1441,7 @@
       "warningBody": "Do not share this information with others, or you may risk asset loss."
     },
     "list": {
-      "projectRequired": "Portfolio verification pending",
+      "probeUnavailable": "Temporarily unable to verify",
       "title": "My exchange Cookies",
       "emptyTitle": "No Cookie data yet",
       "emptyDesc": "You have not bound any exchange Cookie. Use the browser extension or manual upload above.",
@@ -2302,7 +2302,7 @@
       }
     },
     "cookie": {
-      "projectRequired": "Portfolio verification pending",
+      "probeUnavailable": "Temporarily unable to verify",
       "myTab": "My Cookies",
       "searchTab": "Discover Cookies",
       "statusLabel": "Status:",

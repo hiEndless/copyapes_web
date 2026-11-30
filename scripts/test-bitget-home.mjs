@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { parseTraderUrl } from '../src/app/[locale]/dashboard/add_task/_lib/trader-url.ts'
-import { mapCookieExchangeToPlatform, prepareManualCookieUpload } from '../src/lib/cookie-platform.ts'
+import { isBitgetCookieProbeUnavailable, mapCookieExchangeToPlatform, prepareManualCookieUpload } from '../src/lib/cookie-platform.ts'
 
 test('Bitget homepage URL and project IDs retain their string precision', () => {
   const id = '18446744073709551001'
@@ -33,4 +33,11 @@ test('all locales identify platform 13 and its homepage role', () => {
     assert.equal(messages.DashboardTaskList.roleType.bitgetHome, name.home)
     assert.equal(name.source, `Bitget · ${name.home}`)
   }
+})
+
+test('an inconclusive Bitget probe is distinct from an expired Cookie', () => {
+  assert.equal(isBitgetCookieProbeUnavailable(4, 'probe_failed'), true)
+  assert.equal(isBitgetCookieProbeUnavailable('4', 'expired'), false)
+  assert.equal(isBitgetCookieProbeUnavailable(4, 'valid'), false)
+  assert.equal(isBitgetCookieProbeUnavailable(2, 'probe_failed'), false)
 })

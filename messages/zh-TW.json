@@ -1443,7 +1443,7 @@
       "warningBody": "請勿將此資訊透露給其他人，以免造成資產損失。"
     },
     "list": {
-      "projectRequired": "待專案驗證",
+      "probeUnavailable": "暫時無法驗證",
       "title": "我的交易所 Cookie",
       "emptyTitle": "暫無 Cookie 資料",
       "emptyDesc": "您尚未綁定任何交易所 Cookie，請透過上方瀏覽器外掛或手動上傳來取得並綁定。",
@@ -2304,7 +2304,7 @@
       }
     },
     "cookie": {
-      "projectRequired": "待專案驗證",
+      "probeUnavailable": "暫時無法驗證",
       "myTab": "我的 Cookie",
       "searchTab": "發現 Cookie",
       "statusLabel": "狀態:",
