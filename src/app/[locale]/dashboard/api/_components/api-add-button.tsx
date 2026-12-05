@@ -21,7 +21,6 @@ const INITIAL_FORM_DATA: ApiFormData = {
   exchange: 'okx',
   api_label: '',
   is_read_only: true,
-  is_demo: false,
   api_key: '',
   api_secret: '',
   api_passphrase: ''
@@ -91,12 +90,7 @@ export function ApiAddButton({ onSuccess }: { onSuccess?: () => void }) {
   }
 
   const handleChange = (field: string, value: string | boolean) => {
-    setFormData(prev => {
-      if (field === 'exchange') return { ...prev, exchange: String(value), is_demo: false }
-      if (field === 'is_demo') return { ...prev, is_demo: value === true, is_read_only: value === true ? false : prev.is_read_only }
-
-      return { ...prev, [field]: value }
-    })
+    setFormData((prev) => ({ ...prev, [field]: value }))
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -121,7 +115,7 @@ export function ApiAddButton({ onSuccess }: { onSuccess?: () => void }) {
 
       const payload = {
         platform,
-        flag: formData.is_demo && [1, 3].includes(platform) ? 1 : 0,
+        flag: 0,
         is_readonly: formData.is_read_only,
         api_name: formData.api_label.trim(),
         api_key: formData.api_key,
